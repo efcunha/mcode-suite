@@ -20,7 +20,7 @@ import { WatchdogScheduler, type WatchdogLogger } from './watchdog.js'
 
 type AnyCall = (...args: unknown[]) => Promise<unknown>
 
-/** Lock distribuído do dsh-redis. */
+/** Lock distribuído do mcode-redis. */
 export class RedisLock {
   readonly registry = new LockRegistry()
   private readonly watchdog: WatchdogScheduler

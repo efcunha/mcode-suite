@@ -10,7 +10,7 @@ import { dv, ek, ev, run, type OpsContext } from './context.js'
 /** Chamada frouxa para métodos do ioredis com sobrecargas complexas (por exemplo, SET). */
 type AnyCall = (...args: unknown[]) => Promise<unknown>
 
-/** Operações de string do dsh-redis. */
+/** Operações de string do mcode-redis. */
 export function stringOps(ctx: OpsContext) {
   function setArgs(opts?: SetOptions): Array<string | number> {
     const args: Array<string | number> = []

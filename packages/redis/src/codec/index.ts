@@ -1,5 +1,5 @@
 /**
- * Codec do dsh-redis: agrupa o serializador de chaves e o de valores, como o `RedisTemplate`
+ * Codec do mcode-redis: agrupa o serializador de chaves e o de valores, como o `RedisTemplate`
  * agrupa `keySerializer` / `valueSerializer`.
  *
  * @module mcode-redis/codec

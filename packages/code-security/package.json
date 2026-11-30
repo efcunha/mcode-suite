@@ -1,7 +1,7 @@
 {
   "name": "mcode-code-security",
   "version": "0.10.5",
-  "description": "Estação de trabalho de segurança de código do DeepSeek Harness: varredura estática local, revisão de alterações do Git, auditoria de dependências e revalidação de correções. Exibe a nota de segurança, a telemetria e a evidência de cada achado, e varre código dentro de contêineres remotos por SSH.",
+  "description": "Estacao de trabalho de seguranca de codigo: varredura estatica local, revisao de alteracoes do Git, auditoria de dependencias e revalidacao de correcoes.",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
@@ -32,22 +32,20 @@
     "test": "npm run build && node --test \"test/*.test.mjs\""
   },
   "keywords": [
-    "dsh",
-    "deepseek-harness",
+    "mcode",
+    "minimax-code",
     "plugin",
     "security",
     "code-review",
     "sast",
     "secrets",
     "owasp",
-    "deepseek",
     "ai-agent",
     "code-security",
     "secret-scanning",
     "semgrep",
     "osv",
     "mcp",
-    "minimax-code",
     "segurança-de-código",
     "varredura-de-vulnerabilidades"
   ],

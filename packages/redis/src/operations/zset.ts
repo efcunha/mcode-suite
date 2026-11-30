@@ -13,7 +13,7 @@ export interface ScoredValue<T> {
   score: number
 }
 
-/** Operações de conjunto ordenado do dsh-redis. */
+/** Operações de conjunto ordenado do mcode-redis. */
 export function zsetOps(ctx: OpsContext) {
   function toScored<T>(flat: string[]): ScoredValue<T>[] {
     const out: ScoredValue<T>[] = []

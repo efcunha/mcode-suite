@@ -1,7 +1,7 @@
 /**
  * Ponto de entrada MCP do plugin de banco de dados.
  *
- * O apply() do DSH Harness e' reutilizado sem alteracao: o runtime novo simula o host
+ * O apply() do host original e' reutilizado sem alteracao: o runtime novo simula o host
  * (registro de ferramentas, execucao de subprocesso e gate de aprovacao) e expoe as
  * seis ferramentas do plugin como servidor MCP stdio.
  *
@@ -21,7 +21,7 @@ startPlugin({
   name: 'mcode-sql',
   version: '0.9.6-ptbr.1',
   apply: (ctx, pluginConfig) => {
-    // O host do runtime MCP nao publica o servico 'approval' do DSH Harness; sem ele o
+    // O host do runtime MCP nao publica o servico 'approval' do host original; sem ele o
     // gate de sql_exec negaria a operacao em vez de pedir a confirmacao do usuario.
     provideApprovalFallback(ctx)
     apply(ctx, pluginConfig)

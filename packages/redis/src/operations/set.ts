@@ -5,7 +5,7 @@
  */
 import { dv, ek, ev, run, type OpsContext } from './context.js'
 
-/** Operações de conjunto do dsh-redis. */
+/** Operações de conjunto do mcode-redis. */
 export function setOps(ctx: OpsContext) {
   return {
     /** Adiciona membros ao conjunto; devolve quantos foram novos. */

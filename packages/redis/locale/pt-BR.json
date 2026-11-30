@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Redis",
-    "description": "Leia e grave chaves Redis com pool limitado, lock distribuído com renovação automática, varredura segura por cursor e aprovação antes de cada escrita."
-  }
-}

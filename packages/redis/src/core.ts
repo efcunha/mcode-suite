@@ -4,7 +4,7 @@
  *
  *   import { createRedis } from 'mcode-redis/core'
  *
- * Este módulo não depende do host DSH (Cordis).
+ * Este módulo não depende do host original (Cordis).
  *
  * @module mcode-redis/core
  */

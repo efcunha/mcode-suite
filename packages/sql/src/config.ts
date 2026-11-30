@@ -1,5 +1,5 @@
 /**
- * Resolução de configuração do dsh-sql: definição de múltiplas conexões, limite de linhas,
+ * Resolução de configuração do mcode-sql: definição de múltiplas conexões, limite de linhas,
  * modo somente leitura, política de aprovação de escrita e mascaramento de colunas sensíveis.
  *
  * @module mcode-sql/config
@@ -351,7 +351,7 @@ export function passwordEnvName(name: string): string {
   return 'MCODESUITE_SQL_PASSWORD_' + passwordEnvSuffix(name)
 }
 
-/** Nomes candidatos da variável de ambiente da senha, em ordem de precedência: o do MiniMax Code e o fallback do DSH Harness. */
+/** Nomes candidatos da variável de ambiente da senha, em ordem de precedência: o do MiniMax Code e o fallback do host original. */
 export function passwordEnvNames(name: string): string[] {
   const suffix = passwordEnvSuffix(name)
   return ['MCODESUITE_SQL_PASSWORD_' + suffix, 'DSH_SQL_PASSWORD_' + suffix]

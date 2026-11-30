@@ -1,5 +1,5 @@
 /**
- * Backend HTTP do painel de configurações do dsh-sql: expõe a rota autenticada /api e a rota legada de loopback /_dsh.
+ * Backend HTTP do painel de configurações do mcode-sql: expõe a rota autenticada /api e a rota legada de loopback /_dsh.
  *
  * Responsabilidades:
  * - Devolver um snapshot seguro da configuração ativa (nunca retorna senhas em texto claro nem credenciais da URL original);
@@ -669,7 +669,7 @@ function toJsonResponse(status: number, body: unknown, extraHeaders?: Record<str
 }
 
 /**
- * Constrói o backend do painel de configurações do dsh-sql: expõe snapshot(), fetch(Request) e handle(req, res).
+ * Constrói o backend do painel de configurações do mcode-sql: expõe snapshot(), fetch(Request) e handle(req, res).
  */
 export function createSqlSettingsBackend(
   ctx: SqlSettingsContext | null | undefined,

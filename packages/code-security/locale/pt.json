@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Segurança de código",
-    "description": "Estação de trabalho de segurança de código do DeepSeek Harness: varredura estática local, revisão de alterações do Git, auditoria de dependências e revalidação de correções. Exibe a nota de segurança, a telemetria e a evidência de cada achado, e varre código em contêineres remotos por SSH."
-  }
-}

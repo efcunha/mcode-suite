@@ -2,7 +2,7 @@
   "source": "brand/cloudpilot-mark.png",
   "generator": "scripts/make-brand.py",
   "brand": "CloudPilot",
-  "package": "dsh-sql",
+  "package": "mcode-sql",
   "emblem": "cilindro de banco de dados",
   "license": "MIT (marca e arte criadas para este repositorio)",
   "transform": "marca 982x677 -> separacao da engrenagem por componente conexo -> traco dilatado 9px -> emblema da funcao no lugar da engrenagem -> recorte pela area opaca -> reducao LANCZOS para 204x204 no tile arredondado 224x224 -> WebP 256x256",

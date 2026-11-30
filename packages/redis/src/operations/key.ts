@@ -10,7 +10,7 @@ import type { ScanOptions, TimeUnit } from '../types.js'
 import { toMillis } from '../types.js'
 import { dk, dv, ek, run, type OpsContext } from './context.js'
 
-/** Operações de chave do dsh-redis. */
+/** Operações de chave do mcode-redis. */
 export function keyOps(ctx: OpsContext) {
   /**
    * Varredura por cursor (substitui o `KEYS` obsoleto).

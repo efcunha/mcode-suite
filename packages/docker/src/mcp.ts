@@ -1,7 +1,7 @@
 /**
  * Ponto de entrada MCP do plugin de Docker.
  *
- * O apply() do DSH Harness e' reutilizado sem alteracao: o runtime novo simula o host
+ * O apply() do host original e' reutilizado sem alteracao: o runtime novo simula o host
  * (registro de ferramentas, execucao de subprocesso e gate de aprovacao) e expoe as
  * sete ferramentas do plugin como servidor MCP stdio.
  *

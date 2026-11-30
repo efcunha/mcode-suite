@@ -7,11 +7,11 @@
  * abaixo documentam o formato aceito.
  *
  * Função:
- *   1. Fazer o DSH nativo "Configurações → Plugins → Banco de dados" renderizar automaticamente o formulário
+ *   1. Fazer o painel nativo "Configurações → Plugins → Banco de dados" renderizar automaticamente o formulário
  *      visual de múltiplas conexões, habilitando mascaramento de credenciais no password da conexão (role('secret'));
  *   2. Marcar os campos de configuração de nível superior com volatile(): depois que o usuário salva no painel de
  *      configurações, as mudanças passam a valer imediatamente pela referência viva, com rotação automática do pool
- *      de conexões alterado, sem reiniciar o DSH;
+ *      de conexões alterado, sem reiniciar o servidor;
  *   3. Não introduzir nenhuma dependência npm extra no package.json: o build offline é 100% autocontido.
  *
  * @module mcode-sql/host-config
@@ -600,7 +600,7 @@ export const Config: HostSchemaNode<SqlConfig> = z.object<SqlConfig>({
   },
 })
 
-/** Visão de referência viva: compatível tanto com a referência viva { get() } do DSH >=0.1.7 quanto com objetos simples passados por hosts/testes antigos. */
+/** Visão de referência viva: compatível tanto com a referencia viva { get() } do host >=0.1.7 quanto com objetos simples passados por hosts/testes antigos. */
 export function liveConfig<T extends object>(config: T): T {
   return new Proxy(config, {
     get(target, key, receiver) {

@@ -1,7 +1,7 @@
 /**
  * Ponto de entrada MCP do plugin de Redis.
  *
- * O apply() do DSH Harness e' reutilizado sem alteracao: o runtime novo simula o host
+ * O apply() do host original e' reutilizado sem alteracao: o runtime novo simula o host
  * (registro de ferramentas, gate de aprovacao e ciclo de vida) e expoe as treze
  * ferramentas do plugin como servidor MCP stdio.
  *

@@ -1,5 +1,5 @@
 /**
- * Backend HTTP do painel de configurações do dsh-redis: expõe a rota autenticada /api e a rota
+ * Backend HTTP do painel de configurações do mcode-redis: expõe a rota autenticada /api e a rota
  * legada de loopback /_dsh.
  *
  * Responsabilidades:
@@ -692,7 +692,7 @@ function applyOps(base: Record<string, unknown>, ops: RedisSettingsMutateOp[]): 
 }
 
 /**
- * Constrói o backend do painel de configurações do dsh-redis: expõe snapshot(), fetch(Request) e
+ * Constrói o backend do painel de configurações do mcode-redis: expõe snapshot(), fetch(Request) e
  * handle(req, res).
  */
 export function createRedisSettingsBackend(
@@ -1303,7 +1303,7 @@ export function installRedisSettingsWeb(
             'Cache-Control': 'no-store',
             'X-Content-Type-Options': 'nosniff',
           })
-          res.end(JSON.stringify({ error: 'Autentique-se primeiro no host DSH.', code: 'unauthorized' }))
+          res.end(JSON.stringify({ error: 'Autentique-se primeiro no host.', code: 'unauthorized' }))
           return
         }
         return backend.handle(req, res)

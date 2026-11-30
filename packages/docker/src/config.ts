@@ -1,5 +1,5 @@
 /**
- * Resolução de configuração do dsh-docker: caminho do engine, tempos limites, política de aprovação do exec e conexão remota (SSH).
+ * Resolução de configuração do mcode-docker: caminho do engine, tempos limites, política de aprovação do exec e conexão remota (SSH).
  *
  * @module mcode-docker/config
  */
@@ -51,7 +51,7 @@ function optionalText(value: unknown): string {
 
 /**
  * Le uma variavel de ambiente do MiniMax Code (MCODESUITE_DOCKER_*), com o nome antigo
- * do DSH Harness (DSH_DOCKER_*) como fallback.
+ * do host original (DSH_DOCKER_*) como fallback.
  */
 function envText(env: NodeJS.ProcessEnv, name: string): string {
   return optionalText(env['MCODESUITE_' + name]) || optionalText(env['DSH_' + name])

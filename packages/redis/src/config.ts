@@ -1,9 +1,9 @@
 /**
- * Resolução e validação da configuração do dsh-redis: múltiplas conexões, parâmetros do pool,
+ * Resolução e validação da configuração do mcode-redis: múltiplas conexões, parâmetros do pool,
  * limites do executor, codec de valores, política de lock e proteções de escrita.
  *
  * Toda mensagem de erro é escrita em português do Brasil e explica o próximo passo, no mesmo
- * espírito das mensagens do dsh-sql.
+ * espírito das mensagens do mcode-sql.
  *
  * @module mcode-redis/config
  */
@@ -153,7 +153,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 /** Prefixo das variáveis de ambiente da senha no MiniMax Code. */
 export const PASSWORD_ENV_PREFIX = 'MCODESUITE_REDIS_PASSWORD_'
 
-/** Prefixo legado do DSH Harness, mantido como fallback. */
+/** Prefixo legado do host original, mantido como fallback. */
 export const LEGACY_PASSWORD_ENV_PREFIX = 'DSH_REDIS_PASSWORD_'
 
 /** Nome da variável de ambiente da senha da conexão: MCODESUITE_REDIS_PASSWORD_<NOME em maiúsculas>. */
@@ -161,7 +161,7 @@ export function passwordEnvName(name: string): string {
   return PASSWORD_ENV_PREFIX + name.toUpperCase().replace(/[^A-Z0-9_]/g, '_')
 }
 
-/** Nome da variável de ambiente legada do DSH Harness: DSH_REDIS_PASSWORD_<NOME em maiúsculas>. */
+/** Nome da variável de ambiente legada do host original: DSH_REDIS_PASSWORD_<NOME em maiúsculas>. */
 export function legacyPasswordEnvName(name: string): string {
   return LEGACY_PASSWORD_ENV_PREFIX + name.toUpperCase().replace(/[^A-Z0-9_]/g, '_')
 }
@@ -169,7 +169,7 @@ export function legacyPasswordEnvName(name: string): string {
 /**
  * Variáveis de ambiente da senha da conexão, em ordem de precedência.
  *
- * O MiniMax Code usa MCODESUITE_REDIS_PASSWORD_<NOME>; o DSH Harness usava
+ * O MiniMax Code usa MCODESUITE_REDIS_PASSWORD_<NOME>; o host original usava
  * DSH_REDIS_PASSWORD_<NOME>, que segue válido como fallback.
  */
 export function passwordEnvNames(name: string): string[] {
@@ -283,7 +283,7 @@ function resolveConnection(raw: Record<string, unknown>, env: NodeJS.ProcessEnv)
   const parsedUrl = rawUrl !== '' ? parseRedisUrl(rawUrl, name) : undefined
 
   // Precedência: os campos explícitos (host, porta, usuário) têm prioridade sobre as partes da
-  // URI; a URI preenche o que não foi informado. É a mesma regra do dsh-sql, para que o painel
+  // URI; a URI preenche o que não foi informado. É a mesma regra do mcode-sql, para que o painel
   // possa exibir os dois sem surpresas.
   const explicitHost = typeof raw.host === 'string' && raw.host.trim() !== '' ? raw.host.trim() : undefined
   const explicitPort = typeof raw.port === 'number' && Number.isInteger(raw.port) && raw.port > 0 && raw.port <= 65535

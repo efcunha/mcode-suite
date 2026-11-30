@@ -1,5 +1,5 @@
 /**
- * Pool de conexões do dsh-redis.
+ * Pool de conexões do mcode-redis.
  *
  * O pool separa o tráfego comum do tráfego bloqueante e pub/sub em segmentos independentes: um
  * `BLPOP` em andamento nunca bloqueia os comandos comuns nem outro `BLPOP`. Cada segmento faz

@@ -223,6 +223,13 @@ When you fill in the `url` (`redis://…`) *and* the individual fields (host, po
 the **individual fields win**: the URI only fills in what was left blank. The URI path indicates
 the logical database (`redis://host:6379/2`). `rediss://` turns TLS on.
 
+### Redis behind an SSH tunnel
+
+The plugin speaks plain Redis (TCP) and does not open an SSH tunnel on its own. In the CloudPilot
+environment the tunnel is opened by `D:\Projetos\Login-Cloud-Services.ps1`, which listens on
+`127.0.0.1:16379` and forwards to the `redis` container on the VPS; the `cloudpilot` connection
+points at that port. **If the tunnel is not up, the connection fails** with `ECONNREFUSED`.
+
 ## 3. Environment variables
 
 | Variable | Effect |
@@ -373,6 +380,7 @@ returned. On timeout, the connection is dropped instead of going back to the poo
 **Key codec**: each connection has its own `keyPrefix`, applied to every key sent to Redis and
 removed from the keys returned by `SCAN`.
 
-**Hot rotation**: when the configuration changes, the registry compares each connection's
-fingerprint with the previous one and recreates only the services that changed; untouched
-connections keep the same pool.
+**Hot rotation**: when the effective configuration changes, the registry compares each
+connection's fingerprint with the previous one and recreates only the services that changed;
+untouched connections keep the same pool. In MiniMax Code the configuration comes from a file
+read when the MCP server starts, so a file change takes effect on the next server start.

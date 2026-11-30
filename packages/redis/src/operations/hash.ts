@@ -5,7 +5,7 @@
  */
 import { dv, ek, ev, run, type OpsContext } from './context.js'
 
-/** Operações de hash do dsh-redis. */
+/** Operações de hash do mcode-redis. */
 export function hashOps(ctx: OpsContext) {
   return {
     /** Lê um campo do hash. */

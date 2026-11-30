@@ -80,7 +80,7 @@ export const REDIS_TOOL_NAMES: readonly string[] = [
 /**
  * Indica se o nome pertence a uma ferramenta deste plugin.
  *
- * O gate só age sobre as ferramentas do dsh-redis: as de outras plugins atravessam sem alteração.
+ * O gate só age sobre as ferramentas do mcode-redis: as de outras plugins atravessam sem alteração.
  */
 export function isRedisTool(name: string): boolean {
   return REDIS_TOOL_NAMES.includes(name)
@@ -861,7 +861,7 @@ export function buildRedisTools(
 
   // Todas as ferramentas são registradas, inclusive a destrutiva: o gate `tools/pre-execute`
   // decide em tempo de execução conforme `tools.allowDestructive`, o que permite ligar a
-  // ferramenta destrutiva sem reiniciar o DSH.
+  // ferramenta destrutiva sem reiniciar o servidor.
   assertToolKindsConsistent(all)
   return all
 }

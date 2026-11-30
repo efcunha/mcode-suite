@@ -222,6 +222,13 @@ Ao preencher a `url` (`redis://…`) e os campos individuais (host, porta, banco
 individuais têm prioridade**: a URI preenche apenas o que ficou em branco. O caminho da URI
 indica o banco lógico (`redis://host:6379/2`). `rediss://` ativa o TLS.
 
+### Redis atrás de um túnel SSH
+
+O plugin fala Redis puro (TCP) e não abre túnel SSH por conta própria. No ambiente CloudPilot
+o túnel é aberto por `D:\Projetos\Login-Cloud-Services.ps1`, que escuta em `127.0.0.1:16379` e
+encaminha para o container `redis` no VPS; a conexão `cloudpilot` aponta para essa porta. **Se o
+túnel não estiver de pé, a conexão falha** com `ECONNREFUSED`.
+
 ## 3. Variáveis de ambiente
 
 | Variável | Efeito |
@@ -370,6 +377,7 @@ devolução da conexão. Em caso de timeout, a conexão é derrubada em vez de v
 **Codec de chaves**: cada conexão tem o seu `keyPrefix`, aplicado a todas as chaves enviadas
 ao Redis e removido das chaves devolvidas por `SCAN`.
 
-**Rotação a quente**: quando a configuração muda, o registro compara a impressão digital de
-cada conexão com a anterior e recria apenas os serviços que mudaram; as conexões intocadas
-continuam com o mesmo pool.
+**Rotação a quente**: quando a configuração efetiva muda, o registro compara a impressão
+digital de cada conexão com a anterior e recria apenas os serviços que mudaram; as conexões
+intocadas continuam com o mesmo pool. No MiniMax Code a configuração vem de um arquivo lido na
+subida do servidor MCP, então uma alteração no arquivo vale na próxima subida do servidor.

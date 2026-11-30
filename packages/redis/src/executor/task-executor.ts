@@ -1,5 +1,5 @@
 /**
- * Executor de tarefas do dsh-redis: controla o número de operações Redis em voo, aplica tempo
+ * Executor de tarefas do mcode-redis: controla o número de operações Redis em voo, aplica tempo
  * limite por comando e repete apenas comandos idempotentes.
  *
  * Como o JavaScript roda em um único thread, "pool" aqui significa limitar a quantidade de

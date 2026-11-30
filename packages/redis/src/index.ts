@@ -222,7 +222,7 @@ export function apply(ctx: RedisPluginContext, config?: RedisConfig | null): voi
 
   const tools = buildRedisTools(registry, getCfg)
   // As ferramentas são registradas sempre: o interruptor `tools.enabled` é decidido no gate, a
-  // cada chamada. Assim, ligar e desligar vale na chamada seguinte, sem reiniciar o DSH — o que
+  // cada chamada. Assim, ligar e desligar vale na chamada seguinte, sem reiniciar o servidor — o que
   // não aconteceria se o interruptor decidisse o registro.
   for (const definition of tools) {
     disposers.push(ctx.tools.register(definition))

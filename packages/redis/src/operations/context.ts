@@ -1,5 +1,5 @@
 /**
- * Dependências compartilhadas por todos os módulos de operação do dsh-redis.
+ * Dependências compartilhadas por todos os módulos de operação do mcode-redis.
  *
  * @module mcode-redis/operations/context
  */

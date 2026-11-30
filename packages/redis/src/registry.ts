@@ -3,7 +3,7 @@
  *
  * A configuração do plugin é viva (volatile): quando o usuário salva no painel de configurações, o
  * registro compara a impressão digital de cada conexão com a configuração anterior e recria apenas
- * os serviços que mudaram. Isso troca o pool de conexões sem reiniciar o DSH e sem vazar sockets.
+ * os serviços que mudaram. Isso troca o pool de conexões sem reiniciar o servidor e sem vazar sockets.
  *
  * O registro é dono do ciclo de vida: um serviço criado por `sync()` já sai aquecido (pool com o
  * teste de saúde e o descarte de ociosos rodando) e com a rotina de renovação de locks ativa.

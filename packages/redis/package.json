@@ -1,7 +1,7 @@
 {
   "name": "mcode-redis",
   "version": "0.1.0",
-  "description": "Plugin de cache e datastore Redis para o DeepSeek Harness: conexões com pool limitado, codecs, chaveiro por prefixo, lock distribuído com renovação automática e ferramentas de Redis sob aprovação de escrita.",
+  "description": "Cache e datastore Redis: conexoes com pool limitado, codecs, chaveiro por prefixo, lock distribuido com renovacao automatica e ferramentas de Redis sob aprovacao de escrita.",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
@@ -36,15 +36,13 @@
     "test:integration": "npm run build && node --test test/integration.test.mjs"
   },
   "keywords": [
-    "dsh",
-    "deepseek-harness",
+    "mcode",
+    "minimax-code",
     "plugin",
     "redis",
     "ioredis",
     "cache",
     "distributed-lock",
-    "dsh-plugin",
-    "deepseek",
     "ai-agent",
     "redis-cache",
     "pt-br"

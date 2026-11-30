@@ -1,6 +1,6 @@
 # Original rules for this plugin (MIT). No Semgrep-maintained registry rules bundled.
 rules:
-  - id: dsh-js-command-input
+  - id: mcode-js-command-input
     languages: [javascript, typescript]
     mode: taint
     message: Request input flows into a shell command argument. Review quoting and use argument arrays.
@@ -19,7 +19,7 @@ rules:
               - pattern: $CP.exec($CMD, ...)
               - pattern: $CP.execSync($CMD, ...)
           - focus-metavariable: $CMD
-  - id: dsh-js-html-input
+  - id: mcode-js-html-input
     languages: [javascript, typescript]
     mode: taint
     message: Request input flows into an HTML insertion point without a recognized sanitizer.
@@ -34,7 +34,7 @@ rules:
       - patterns:
           - pattern: $EL.innerHTML = $HTML
           - focus-metavariable: $HTML
-  - id: dsh-js-sql-input
+  - id: mcode-js-sql-input
     languages: [javascript, typescript]
     mode: taint
     message: Request input flows into SQL text. Parameterized values are separate from SQL text.
@@ -51,7 +51,7 @@ rules:
               - pattern: $DB.query($SQL, ...)
               - pattern: $DB.execute($SQL, ...)
           - focus-metavariable: $SQL
-  - id: dsh-python-command-input
+  - id: mcode-python-command-input
     languages: [python]
     mode: taint
     message: Request input flows into a shell command argument.

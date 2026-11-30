@@ -1,5 +1,5 @@
 /**
- * Tipos compartilhados do dsh-redis: unidade de tempo, topologias, codificadores, métricas e
+ * Tipos compartilhados do mcode-redis: unidade de tempo, topologias, codificadores, métricas e
  * o token opaco de posse de um lock distribuído.
  *
  * @module mcode-redis/types

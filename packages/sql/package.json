@@ -2,7 +2,7 @@
   "name": "mcode-sql",
   "version": "0.9.6-ptbr.1",
   "private": true,
-  "description": "Plugin de banco de dados para o MiniMax Code: inspeção de esquema, consultas com limite de linhas e gravações com aprovação em SQLite, MySQL e PostgreSQL.",
+  "description": "Acesso a bancos SQLite, MySQL e PostgreSQL: inspecao de esquema, consultas somente leitura com limite de linhas e escritas sob aprovacao do usuario.",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -32,8 +32,8 @@
   "keywords": [
     "mcode",
     "minimax-code",
-    "mcp",
     "plugin",
+    "mcp",
     "sql",
     "sqlite",
     "mysql",

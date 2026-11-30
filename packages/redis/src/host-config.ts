@@ -8,11 +8,11 @@
  * plugin dependa do outro em tempo de execução e o pacote publicado continue autocontido.
  *
  * Função:
- *   1. Fazer o DSH nativo "Configurações → Plugins → Redis" renderizar automaticamente o formulário
+ *   1. Fazer o painel nativo "Configurações → Plugins → Redis" renderizar automaticamente o formulário
  *      visual de conexões e proteções, habilitando o mascaramento da senha (role('secret'));
  *   2. Marcar os campos de configuração de nível superior com volatile(): depois que o usuário salva
  *      no painel de configurações, as mudanças passam a valer imediatamente pela referência viva,
- *      com rotação automática do pool das conexões alteradas, sem reiniciar o DSH;
+ *      com rotação automática do pool das conexões alteradas, sem reiniciar o servidor;
  *   3. Não introduzir nenhuma dependência npm extra no package.json: o build offline é 100%
  *      autocontido.
  *
@@ -619,7 +619,7 @@ export const Config: HostSchemaNode<RedisConfig> = z.object<RedisConfig>({
     .description('Limite de chaves devolvidas pela varredura redis_scan (1–100000, padrão 500)'),
 }).i18n({
   'pt-BR': {
-    $description: 'Configurações das conexões Redis, do pool e das proteções de escrita (valem ao salvar, sem reiniciar o DSH)',
+    $description: 'Configurações das conexões Redis, do pool e das proteções de escrita (valem ao salvar, sem reiniciar o servidor)',
     connections: {
       $description: 'Lista de conexões Redis (quando não há nenhuma adicionada, é usada a conexão local 127.0.0.1:6379/0)',
       name: 'Nome da conexão (ex.: cache, sessoes)',
@@ -677,7 +677,7 @@ export const Config: HostSchemaNode<RedisConfig> = z.object<RedisConfig>({
 })
 
 /**
- * Visão de referência viva: compatível tanto com a referência viva { get() } do DSH >=0.1.7 quanto
+ * Visão de referência viva: compatível tanto com a referencia viva { get() } do host >=0.1.7 quanto
  * com objetos simples passados por hosts/testes antigos.
  */
 export function liveConfig<T extends object>(config: T): T {

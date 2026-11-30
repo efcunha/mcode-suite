@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Docker",
-    "description": "Inspecione contêineres, imagens e logs, execute comandos limitados dentro dos contêineres e gerencie o ciclo de vida dos contêineres atrás das portas de aprovação do DeepSeek Harness. Suporta daemon remoto por SSH."
-  }
-}

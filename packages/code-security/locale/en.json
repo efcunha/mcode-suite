@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Code security",
-    "description": "DeepSeek Harness code security workbench: local static scanning, Git change review, dependency auditing, and fix revalidation. Shows the security score, telemetry, and redacted evidence for every finding, and scans code inside remote containers over SSH."
-  }
-}

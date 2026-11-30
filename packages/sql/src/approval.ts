@@ -15,7 +15,7 @@ export function approvalPolicy(ctx: ApprovalContext, execution: unknown): Approv
 /**
  * Publica um serviço de aprovação compatível quando o host não oferece nenhum.
  *
- * O host do DSH Harness publica o serviço 'approval'; o host do runtime MCP não publica
+ * O host do host original publica o serviço 'approval'; o host do runtime MCP não publica
  * serviço nenhum. Sem ele, a política seria lida como 'unknown' e o gate de sql_exec negaria
  * a operação em vez de pedir a confirmação. Publicando 'ask', o próprio gate do plugin faz a
  * pergunta, que o runtime MCP traduz para o fluxo confirm=true.

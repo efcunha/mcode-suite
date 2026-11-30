@@ -1,5 +1,5 @@
 /**
- * Serviço Redis do dsh-redis: a superfície pública entregue ao host e a outras plugins.
+ * Serviço Redis do mcode-redis: a superfície pública entregue ao host e a outras plugins.
  *
  * @module mcode-redis/service
  */

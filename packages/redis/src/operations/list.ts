@@ -5,7 +5,7 @@
  */
 import { dv, ek, ev, run, runDedicated, type OpsContext } from './context.js'
 
-/** Operações de lista do dsh-redis. */
+/** Operações de lista do mcode-redis. */
 export function listOps(ctx: OpsContext) {
   return {
     /** Empilha valores no início da lista. */

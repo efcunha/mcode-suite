@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Porta para o MiniMax Code do plugin de gerenciamento de containers do DSH Harness: inspecao de containers e imagens, diagnostico por logs, execucao sob controle e aprovacao do usuario, com suporte a daemon remoto por SSH.",
+  "description": "Gerenciamento de containers: inspecao de containers e imagens, diagnostico por logs, execucao sob controle e aprovacao do usuario, com suporte a engine remoto por SSH.",
   "license": "MIT",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
