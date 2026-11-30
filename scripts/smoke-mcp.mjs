@@ -30,6 +30,7 @@ await build({
   format: 'esm',
   target: 'node22',
   external,
+  banner: { js: 'import { createRequire as __mcodeCreateRequire } from 'node:module';\nimport { fileURLToPath as __mcodeFileURLToPath } from 'node:url';\nimport { dirname as __mcodeDirname } from 'node:path';\nconst require = __mcodeCreateRequire(import.meta.url);\nconst __filename = __mcodeFileURLToPath(import.meta.url);\nconst __dirname = __mcodeDirname(__filename);' },
   logLevel: 'warning',
 })
 

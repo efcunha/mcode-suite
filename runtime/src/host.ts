@@ -14,6 +14,12 @@ import type { PreExecuteDecision, PreExecuteListener, ToolDefinition, ToolExecut
 export interface HostOptions {
   /** Configuracao entregue ao apply() do plugin. */
   config?: unknown
+  /**
+   * Raiz do workspace da sessao. No DSH Harness ela chega em
+   * exec.agent.session.header.cwd; no MCP vem do ambiente ou do diretorio de
+   * trabalho do processo, e e' repassada no mesmo formato.
+   */
+  workspace?: string
   /** Diretorio de trabalho raiz (o padrao das ferramentas que operam em arquivos). */
   cwd?: string
   /** Ambiente do processo. */
@@ -29,6 +35,9 @@ export interface HostOptions {
 }
 
 /** Resultado da execucao de uma ferramenta pelo host. */
+/** Tempo limite padrao quando a ferramenta nao declara o seu. */
+export const DEFAULT_TOOL_TIMEOUT_MS = 120000
+
 export interface HostToolResult {
   status: 'ok' | 'deny' | 'ask' | 'error'
   /** Motivo da negacao ou do pedido de confirmacao. */
@@ -58,10 +67,13 @@ export class DshHost {
   private readonly spawn: SubprocessSpawnLike = createSpawner()
   private readonly log: (message: string) => void
   private readonly cwd: string
+  /** Raiz do workspace da sessao, no formato do DSH (exec.agent.session.header.cwd). */
+  readonly workspace: string
   readonly env: NodeJS.ProcessEnv
 
   constructor(options: HostOptions = {}) {
     this.cwd = options.cwd ?? process.cwd()
+    this.workspace = options.workspace ?? this.cwd
     this.env = options.env ?? process.env
     this.log = options.log ?? ((message: string) => { console.error(message) })
     const injectMode = options.inject ?? 'noop'
@@ -149,6 +161,7 @@ export class DshHost {
    * execucao. A decisao 'ask' e' devolvida ao chamador, que a traduz para o protocolo MCP.
    */
   async callTool(name: string, args: unknown, signal?: AbortSignal, options?: { confirmed?: boolean }): Promise<HostToolResult> {
+    const self = this
     const definition = this.tools.get(name)
     if (definition === undefined) {
       return { status: 'error', error: 'Ferramenta desconhecida: ' + name }
@@ -165,11 +178,26 @@ export class DshHost {
     if (decision.kind === 'deny') return { status: 'deny', reason: decision.reason }
     // 'ask' so bloqueia quando o usuario ainda nao confirmou.
     if (decision.kind === 'ask' && options?.confirmed !== true) return { status: 'ask', reason: decision.reason }
+    // O host do DSH Harness aplica o timeout da ferramenta; no MCP o cliente tambem
+    // tem o seu, mas o servidor precisa devolver em vez de ficar pendurado.
+    const timeoutMs = definition.timeoutMs ?? DEFAULT_TOOL_TIMEOUT_MS
+    const controller = new AbortController()
+    const timeoutSignal = AbortSignal.any([signal ?? controller.signal, controller.signal])
+    const timer = setTimeout(() => { controller.abort(new Error('timeout da ferramenta')) }, timeoutMs)
     try {
-      const value = await definition.execute(args, { signal })
+      const value = await Promise.race([
+        definition.execute(args, { signal: timeoutSignal, agent: { session: { header: { cwd: self.workspace } } } }),
+        new Promise((_resolve, reject) => {
+          timeoutSignal.addEventListener('abort', () => {
+            reject(new Error('A ferramenta ' + definition.name + ' excedeu o tempo limite de ' + timeoutMs + 'ms e foi cancelada.'))
+          })
+        }),
+      ])
       return { status: 'ok', value }
     } catch (error) {
       return { status: 'error', error: error instanceof Error ? error.message : String(error) }
+    } finally {
+      clearTimeout(timer)
     }
   }
 

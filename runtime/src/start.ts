@@ -27,6 +27,8 @@ export interface StartOptions {
   gatedTools?: string[] | ((tools: ReadonlyMap<string, ToolDefinition>) => string[])
   /** Diretorio de trabalho raiz das ferramentas. */
   cwd?: string
+  /** Raiz do workspace da sessao (ex.: o diretorio aberto no MiniMax Code). */
+  workspace?: string
   env?: NodeJS.ProcessEnv
   inject?: HostOptions['inject']
   log?: (message: string) => void
@@ -63,6 +65,7 @@ export function startPlugin(options: StartOptions): void {
   const host = new DshHost({
     config: options.config,
     cwd: options.cwd,
+    workspace: options.workspace ?? process.env.MCODESUITE_WORKSPACE,
     env: options.env,
     inject: options.inject,
     log: options.log,

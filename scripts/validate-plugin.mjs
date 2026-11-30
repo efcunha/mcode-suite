@@ -144,7 +144,13 @@ for (const pkg of packages) {
     }
     // Skills
     for (const relative of manifest.skills ?? []) {
-      const content = await fs.readFile(path.join(dir, relative), 'utf8')
+      let content
+      try {
+        content = await fs.readFile(path.join(dir, relative), 'utf8')
+      } catch {
+        problems.push('Skill ausente: ' + relative)
+        continue
+      }
       const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content)
       if (match === null) {
         problems.push('Skill sem frontmatter: ' + relative)

@@ -64,7 +64,7 @@ npm run install:plugins    # copia para C:\Users\ECUNHA\.minimax\plugins
 node scripts/smoke-mcp.mjs docker   # initialize + tools/list de um pacote
 ```
 
-O empacotamento usa esbuild: cada `server.js` sai autocontido, sem `node_modules`
+O empacotamento usa esbuild: cada `server.mjs` sai autocontido, sem `node_modules`
 externo, para respeitar o limite de tamanho do pacote do MiniMax Code.
 
 ## Configuracao

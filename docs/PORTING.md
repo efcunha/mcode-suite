@@ -96,6 +96,10 @@ O template `plugin/` ja vem gerado por `scripts/scaffold-plugin.mjs`. Ajuste ape
 - `exampleQueries`: 2 a 4 consultas de exemplo reais, em portugues;
 - `version`: semver do pacote.
 
+O servidor e' gerado como `server.mjs` (ESM). O `args` do `servers.mcp.json` tem de
+ser `["./server.mjs"]`: a pasta do plugin instalado nao tem `package.json`, e um
+`.js` seria carregado como CommonJS pelo Node.
+
 A Skill fica em `plugin/skills/<pacote>/SKILL.md`, com frontmatter:
 
 ```markdown
