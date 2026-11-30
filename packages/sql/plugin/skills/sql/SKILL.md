@@ -37,8 +37,7 @@ Formato (todas as chaves sao opcionais):
 - `engine`: `sqlite` | `mysql` | `postgres`. No MySQL/PostgreSQL, `database` e' obrigatorio.
 - `url` tambem e' aceito (`postgres://`, `mysql://`, `sqlite:`, `file:`, com `?sslmode=`/`?ssl=`); campos explicitos tem prioridade sobre a url.
 - **Senha**: use a variavel de ambiente `MCODESUITE_SQL_PASSWORD_<NOME_DA_CONEXAO_EM_MAIUSCULAS>`
-  (ex.: `MCODESUITE_SQL_PASSWORD_PROD`); o fallback `DSH_SQL_PASSWORD_<NOME>` do DSH Harness
-  continua funcionando. Precedencia: campo `password` > senha dentro da `url` > variavel de ambiente.
+  (ex.: `MCODESUITE_SQL_PASSWORD_PROD`). Precedencia: campo `password` > senha dentro da `url` > variavel de ambiente.
   Nao deixe senha em arquivo do repositorio.
 - `ssl`: `disable` | `allow` | `prefer` | `require` | `verify-ca` | `verify-full`, ou
   `{ "rejectUnauthorized": false, "ca": "<caminho ou PEM>" }`.
@@ -46,6 +45,10 @@ Formato (todas as chaves sao opcionais):
 O plugin fala TCP direto com o banco. Se o PostgreSQL/MySQL so responde pelo servidor
 (firewall ou container sem porta publicada), abra um tunel SSH e aponte a conexao para
 `127.0.0.1:<porta-local>`.
+
+No ambiente CloudPilot, o tunel do PostgreSQL ja existe: e aberto por
+`D:\Projetos\Login-Cloud-Services.ps1` e escuta em `127.0.0.1:15432`, encaminhando para o
+container `postgres` no VPS. A conexao `cloudpilot` da configuracao usa essa porta.
 
 ## 2. Escolha a ferramenta certa
 

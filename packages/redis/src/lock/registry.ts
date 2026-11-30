@@ -1,7 +1,7 @@
 /**
  * Registro em memória dos locks retidos por este processo, usado pela rotina de renovação.
  *
- * @module dsh-redis/lock/registry
+ * @module mcode-redis/lock/registry
  */
 import type { LockToken } from '../types.js'
 

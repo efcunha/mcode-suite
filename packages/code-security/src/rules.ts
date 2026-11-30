@@ -2,7 +2,7 @@
  * Biblioteca determinística de regras de segurança. Cada regra reporta apenas
  * padrões factuais, sem sugestões de correção.
  *
- * @module dsh-code-security/rules
+ * @module mcode-code-security/rules
  */
 
 import type { Severity } from './config.js'

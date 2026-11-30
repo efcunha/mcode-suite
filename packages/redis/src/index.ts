@@ -9,7 +9,7 @@
  * A configuração vem do arquivo JSON do usuário (~/.mcode-suite/redis.json) e é viva: trocá-la
  * passa a valer na chamada seguinte, com rotação do pool apenas das conexões que mudaram.
  *
- * @module dsh-redis
+ * @module mcode-redis
  */
 import { resolveConfig, type RedisConfig, type ResolvedRedisConfig } from './config.js'
 import { Config as RedisConfigSchema, liveConfig } from './host-config.js'
@@ -180,7 +180,7 @@ export function apply(ctx: RedisPluginContext, config?: RedisConfig | null): voi
           if (typeof sCtx.effect === 'function') {
             sCtx.effect(() => () => {
               if (injectedSettingsProvider === provider) injectedSettingsProvider = undefined
-            }, 'dsh-redis: settings provider')
+            }, 'redis: settings provider')
           }
         }
         if (typeof provider?.configure === 'function') {
@@ -188,7 +188,7 @@ export function apply(ctx: RedisPluginContext, config?: RedisConfig | null): voi
             sCtx.effect(() => {
               const off = provider.configure!({ auto: false }, ctx.fiber)
               return typeof off === 'function' ? off : undefined
-            }, 'dsh-redis: settings.configure')
+            }, 'redis: settings.configure')
           } else {
             const off = provider.configure({ auto: false }, ctx.fiber)
             if (typeof off === 'function') disposers.push(off as () => void)

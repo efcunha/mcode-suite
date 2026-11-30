@@ -4,7 +4,7 @@
  * Sem ela, uma região crítica longa perderia o lock por expiração do TTL, permitindo a entrada de
  * um segundo dono e escritas concorrentes.
  *
- * @module dsh-redis/lock/watchdog
+ * @module mcode-redis/lock/watchdog
  */
 import type { LockEntry, LockRegistry } from './registry.js'
 

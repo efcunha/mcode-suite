@@ -68,7 +68,7 @@ export class DshHost {
   private readonly log: (message: string) => void
   private readonly cwd: string
   /** Raiz do workspace da sessao, no formato do DSH (exec.agent.session.header.cwd). */
-  readonly workspace: string
+  workspace: string
   readonly env: NodeJS.ProcessEnv
 
   constructor(options: HostOptions = {}) {
@@ -127,6 +127,11 @@ export class DshHost {
       ctx.inject = (): undefined => undefined
     }
     this.ctx = ctx
+  }
+
+  /** Atualiza a raiz do workspace (quando o cliente MCP expoe raizes). */
+  setWorkspace(path: string): void {
+    this.workspace = path
   }
 
   /** Executa as guardas monotonicas: a primeira negacao vence. */

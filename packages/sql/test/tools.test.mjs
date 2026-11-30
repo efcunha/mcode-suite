@@ -19,7 +19,7 @@ import {
 
 const kVolatileWrite = Symbol.for('cosmokit.volatile.write')
 
-const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-tools-'))
+const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-tools-'))
 const cfg = resolveConfig({ connections: [{ name: 'local', engine: 'sqlite', file: join(dir, 'app.db') }], maxRows: 2 })
 const { tools, adapters } = buildSqlTools(cfg)
 const list = tools.find((t) => t.name === 'sql_list')
@@ -72,8 +72,8 @@ test('o schema de cada ferramenta respeita o subconjunto restrito de JSON Schema
   }
   assert.deepEqual(query.parameters.properties.format.enum, ['table', 'markdown', 'csv', 'json'])
   assert.equal(query.parameters.properties.limit.type, 'integer')
-  assert.equal(Object.hasOwn(query.parameters.properties.limit, 'minimum'), false, 'o host DSH não suporta a palavra-chave minimum')
-  assert.equal(Object.hasOwn(query.parameters.properties.limit, 'maximum'), false, 'o host DSH não suporta a palavra-chave maximum')
+  assert.equal(Object.hasOwn(query.parameters.properties.limit, 'minimum'), false, 'o host não suporta a palavra-chave minimum')
+  assert.equal(Object.hasOwn(query.parameters.properties.limit, 'maximum'), false, 'o host não suporta a palavra-chave maximum')
   assert.deepEqual(query.parameters.properties.params.items, {})
   assert.deepEqual(exec.parameters.properties.params.items, {})
   assert.deepEqual(schema.parameters.properties.tables.items, { type: 'string' })
@@ -219,7 +219,7 @@ test('toMarkdownTable e format=markdown: escapam corretamente pipe/quebra de lin
 })
 
 test('mascaramento de colunas sensíveis no sql_query (redactColumns=true e regras personalizadas): cobre table/markdown/csv/json, preserva NULL e reporta redactedColumns', async () => {
-  const localDir = mkdtempSync(join(tmpdir(), 'dsh-sql-redact-'))
+  const localDir = mkdtempSync(join(tmpdir(), 'mcode-sql-redact-'))
   const dbFile = join(localDir, 'redact.db')
   const rwTools = buildSqlTools(resolveConfig({ connections: [{ name: 'r', engine: 'sqlite', file: dbFile }] }))
   const defaultRedact = buildSqlTools(resolveConfig({
@@ -368,7 +368,7 @@ test('renderização table do sql_query: objetos/arrays jsonb do PG não mostram
 })
 
 test('sql_schema com filtro pattern e renderização de estrutura rica (índices/chaves estrangeiras/valores padrão/comentários)', async () => {
-  const localDir = mkdtempSync(join(tmpdir(), 'dsh-sql-schema-'))
+  const localDir = mkdtempSync(join(tmpdir(), 'mcode-sql-schema-'))
   const localCfg = resolveConfig({ connections: [{ name: 'sc', engine: 'sqlite', file: join(localDir, 'sc.db') }] })
   const { tools: localTools, adapters: localAdapters } = buildSqlTools(localCfg)
   try {

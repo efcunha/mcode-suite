@@ -7,7 +7,7 @@
  * Em ambos os casos `exec()` devolve a saída crua dos comandos (ainda codificada); desserialize
  * manualmente quando precisar do valor tipado.
  *
- * @module dsh-redis/operations/pipeline
+ * @module mcode-redis/operations/pipeline
  */
 import type { RedisClient } from '../connection/factory.js'
 import type { RedisPipeline, RedisTransaction, SetOptions } from '../types.js'

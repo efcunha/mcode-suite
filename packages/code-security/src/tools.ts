@@ -3,7 +3,7 @@
  * secure_scan / secure_diff / secure_fix_verify / secure_report / secure_export /
  * secure_baseline / secure_deps / secure_policy_show / secure_policy_set / secure_health。
  *
- * @module dsh-code-security/tools
+ * @module mcode-code-security/tools
  */
 
 import { writeFile } from 'node:fs/promises'
@@ -479,14 +479,14 @@ function buildWorkspaceTools(cfg: ResolvedSecureConfig, cwd: string, runner: Pro
 
   const secureHealth: SecureToolDefinition = {
     name: 'secure_health',
-    description: 'Autoverificação do dsh-code-security: resume a configuração de varredura (limites de arquivos/tamanho, gate de severidade, diretório de estado) e confirma que o diretório de trabalho está disponível. Ao encontrar problemas, execute esta ferramenta primeiro para localizá-los.',
+    description: 'Autoverificação da segurança de código: resume a configuração de varredura (limites de arquivos/tamanho, gate de severidade, diretório de estado) e confirma que o diretório de trabalho está disponível. Ao encontrar problemas, execute esta ferramenta primeiro para localizá-los.',
     parameters: compileParameters({}),
     output: {
       schema: { type: 'object', additionalProperties: true },
       render: (_args: unknown, value: unknown): ContentBlock[] => {
         const rec = (value ?? {}) as Record<string, unknown>
         const rawChecks = Array.isArray(rec.checks) ? rec.checks : []
-        const lines = ['Autoverificação do dsh-code-security' + (rec.ok === true ? ': normal.' : ': problemas encontrados.')]
+        const lines = ['Autoverificação da segurança de código' + (rec.ok === true ? ': normal.' : ': problemas encontrados.')]
         for (const item of rawChecks) {
           const c = (item ?? {}) as Record<string, unknown>
           lines.push('- ' + String(c.name) + ': ' + (c.ok === true ? '✅ ' + String(c.detail ?? '') : '❌ ' + String(c.detail ?? '')))

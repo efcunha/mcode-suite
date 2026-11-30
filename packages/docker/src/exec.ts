@@ -2,7 +2,7 @@
  * Camada de execução de processo: empacota o serviço subprocess oficial do DSH em um ProcessRunner no estilo Promise (igual ao dsh-ffmpeg).
  * argv é sempre um array, sem interpretação de shell.
  *
- * @module dsh-docker/exec
+ * @module mcode-docker/exec
  */
 
 export interface RunResult {

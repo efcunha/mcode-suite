@@ -2,7 +2,7 @@
  * Tipos compartilhados do dsh-redis: unidade de tempo, topologias, codificadores, métricas e
  * o token opaco de posse de um lock distribuído.
  *
- * @module dsh-redis/types
+ * @module mcode-redis/types
  */
 
 /** Unidade de tempo das APIs de TTL/expiração. Normalizada internamente para milissegundos. */

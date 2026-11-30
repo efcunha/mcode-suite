@@ -16,7 +16,7 @@
  *   3. Não introduzir nenhuma dependência npm extra no package.json: o build offline é 100%
  *      autocontido.
  *
- * @module dsh-redis/host-config
+ * @module mcode-redis/host-config
  */
 import type { RedisConfig, RedisConnectionConfig, RedisTlsOptions } from './config.js'
 

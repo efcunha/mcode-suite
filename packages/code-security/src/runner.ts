@@ -2,7 +2,7 @@
  * Camada de execução de subprocessos: roda o git diff pelo serviço oficial de
  * subprocess do DSH.
  *
- * @module dsh-code-security/runner
+ * @module mcode-code-security/runner
  */
 
 export interface RunResult {

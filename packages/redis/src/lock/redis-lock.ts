@@ -6,7 +6,7 @@
  * lock que já foi adquirido por outra pessoa. Uma rotina periódica estende os locks retidos por
  * este processo, para que uma região crítica longa nunca perca o lock por expiração do TTL.
  *
- * @module dsh-redis/lock/redis-lock
+ * @module mcode-redis/lock/redis-lock
  */
 import { randomUUID } from 'node:crypto'
 import type { RedisLockConfig } from '../config.js'

@@ -2,7 +2,7 @@
  * Ferramentas extras: secure_baseline (aceitação de linha de base) e
  * secure_deps (SBOM-lite).
  *
- * @module dsh-code-security/extra
+ * @module mcode-code-security/extra
  */
 
 import path from 'node:path'

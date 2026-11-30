@@ -2,7 +2,7 @@
  * Sete ferramentas de contêiner voltadas ao modelo: docker_ps / docker_logs / docker_images / docker_inspect /
  * docker_exec / docker_manage / docker_health.
  *
- * @module dsh-docker/tools
+ * @module mcode-docker/tools
  */
 import { existsSync } from 'node:fs'
 import { imagesArgs, inspectArgs, logsArgs, manageArgs, execArgs, psArgs, splitCommand } from './args.js'
@@ -333,14 +333,14 @@ export function buildDockerTools(config: ResolvedDockerConfig, runner: ProcessRu
   const dockerHealth: DockerToolDefinition = {
     name: 'docker_health',
     isConcurrencySafe: () => true,
-    description: 'Auto-verificação do dsh-docker: confere se a docker CLI e o daemon estão disponíveis (executa docker version) e resume as configurações de segurança (porta de aprovação do exec e do manage destrutivo, tempo limite). Em caso de problema, rode esta ferramenta primeiro para localizar a causa.',
+    description: 'Auto-verificação do Docker: confere se a docker CLI e o daemon estão disponíveis (executa docker version) e resume as configurações de segurança (porta de aprovação do exec e do manage destrutivo, tempo limite). Em caso de problema, rode esta ferramenta primeiro para localizar a causa.',
     parameters: compileParameters({}),
     output: {
       schema: { type: 'object', additionalProperties: true },
       render: (_args, value) => {
         const rec = asRecord(value)
         const checks = Array.isArray(rec.checks) ? rec.checks : []
-        const lines = ['Auto-verificação do dsh-docker' + (rec.ok === true ? ': tudo certo.' : ': problemas encontrados.')]
+        const lines = ['Auto-verificação do Docker' + (rec.ok === true ? ': tudo certo.' : ': problemas encontrados.')]
         const failed: string[] = []
         for (const item of checks) {
           const c = asRecord(item)

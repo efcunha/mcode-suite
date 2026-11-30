@@ -3,7 +3,7 @@
  * comparar com a linha de base, pelo secure_report para consolidar o
  * histórico e pelo secure_baseline para gravar os problemas já aceitos.
  *
- * @module dsh-code-security/state
+ * @module mcode-code-security/state
  */
 
 import fs from 'node:fs/promises'

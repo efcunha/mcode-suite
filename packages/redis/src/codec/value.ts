@@ -2,7 +2,7 @@
  * Serializador de valores: `json` (padrão, com dicas de tipo opcionais), `string` (texto puro) e
  * `raw` (binário sem transformação).
  *
- * @module dsh-redis/codec/value
+ * @module mcode-redis/codec/value
  */
 import { RedisPluginError, type ValueEncoding } from '../types.js'
 

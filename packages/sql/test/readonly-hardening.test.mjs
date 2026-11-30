@@ -17,7 +17,7 @@ import {
   isCursorEligibleQuery,
 } from '../lib/sql-lexer.js'
 
-const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-ro-'))
+const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-ro-'))
 const file = join(dir, 'app.db')
 process.on('exit', () => { try { rmSync(dir, { recursive: true, force: true }) } catch {} })
 

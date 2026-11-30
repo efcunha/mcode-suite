@@ -1,7 +1,7 @@
 /**
  * Operações de conjunto: membros, interseção, união e diferença.
  *
- * @module dsh-redis/operations/set
+ * @module mcode-redis/operations/set
  */
 import { dv, ek, ev, run, type OpsContext } from './context.js'
 

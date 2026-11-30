@@ -10,7 +10,7 @@
  * subprocessos rodam pelo serviço oficial, e o painel de configurações e a
  * verificação automática são montados sob demanda.
  *
- * @module dsh-code-security
+ * @module mcode-code-security
  */
 
 import { resolveConfig, type SecureConfig } from './config.js'

@@ -2,7 +2,7 @@
  * Camada de adaptadores de banco de dados: três implementações, sqlite (node:sqlite embutido) / mysql (mysql2) / postgres (pg).
  * Interface unificada: listTables / describeTable / describeTableDetail / query / exec / ping / close.
  *
- * @module dsh-sql/adapters
+ * @module mcode-sql/adapters
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { SqliteAdapter } from './sqlite-adapter.js'

@@ -6,7 +6,7 @@
  * - Suportar inclusão/alteração/exclusão de conexões, teste de conectividade somente leitura (adaptador temporário + tempo limite de 8s + close garantido) e salvamento das proteções;
  * - Persistir a configuração pelo serviço settings do host (mutate / update / replace); após a escrita, a referência ativa e o número de revisão entram em vigor imediatamente.
  *
- * @module dsh-sql/web
+ * @module mcode-sql/web
  */
 
 import { createHash } from 'node:crypto'
@@ -24,10 +24,10 @@ import { liveConfig } from './host-config.js'
 import { annotateError } from './tools.js'
 
 /** Rota de conexão autenticada do host DSH 0.2.2+. */
-export const SQL_API_ROUTE = '/api/dsh-sql/settings'
+export const SQL_API_ROUTE = '/api/mcode-sql/settings'
 
 /** Rota de compatibilidade de loopback do webServer legado do host. */
-export const SQL_SETTINGS_ROUTE = '/_dsh/dsh-sql/settings'
+export const SQL_SETTINGS_ROUTE = '/_dsh/mcode-sql/settings'
 
 const MAX_BODY_BYTES = 256 * 1024
 const DEFAULT_TEST_TIMEOUT_MS = 8000
@@ -332,22 +332,22 @@ function validateOriginHeader(origin: string, expectedRawHost: string): void {
   try {
     source = new URL(origin)
   } catch {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password || source.origin !== origin) {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   let expected: URL
   try {
     expected = new URL(source.protocol + '//' + expectedRawHost.trim())
   } catch {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (expected.username || expected.password || expected.pathname !== '/' || expected.search || expected.hash) {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (source.host !== expected.host) {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
 }
 
@@ -363,11 +363,11 @@ function validateCommonSecurityHeaders(params: {
     throw new SqlSettingsError('Somente GET e POST são suportados.', 405, 'method')
   }
   if (params.dshSqlHeader !== '1') {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   const site = params.secFetchSite?.trim()
   if (site && site !== 'same-origin' && site !== 'none') {
-    throw new SqlSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new SqlSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   const origin = params.origin?.trim()
   if (origin) {
@@ -1200,7 +1200,7 @@ export function createSqlSettingsBackend(
   return {
     snapshot,
 
-    /** Chamado pelo pipeline de conexão autenticada do host (/api/dsh-sql/settings). */
+    /** Chamado pelo pipeline de conexão autenticada do host (/api/mcode-sql/settings). */
     async fetch(request: Request): Promise<Response> {
       try {
         carrierGuard(request)
@@ -1269,7 +1269,7 @@ export function createSqlSettingsBackend(
 }
 
 /**
- * Monta as rotas de configurações no connection (/api/dsh-sql/settings) e no webServer (/_dsh/dsh-sql/settings) do host.
+ * Monta as rotas de configurações no connection (/api/mcode-sql/settings) e no webServer (/_dsh/mcode-sql/settings) do host.
  * Retorna a função de limpeza que desmonta todas as rotas.
  */
 export function installSqlSettingsWeb(
@@ -1307,7 +1307,7 @@ export function installSqlSettingsWeb(
         host.effect(() => {
           const off = mount()
           return typeof off === 'function' ? off : undefined
-        }, 'dsh-sql: api route')
+        }, 'sql: api route')
       } else {
         track(mount())
       }
@@ -1347,7 +1347,7 @@ export function installSqlSettingsWeb(
         webCtx.effect(() => {
           const off = mount()
           return typeof off === 'function' ? off : undefined
-        }, 'dsh-sql: settings route')
+        }, 'sql: settings route')
       } else {
         track(mount())
       }

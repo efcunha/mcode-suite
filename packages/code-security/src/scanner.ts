@@ -2,7 +2,7 @@
  * Varredura determinística de segurança: percorre arquivos, aplica as regras
  * por linguagem, detecta chaves por entropia e respeita as isenções em linha.
  *
- * @module dsh-code-security/scanner
+ * @module mcode-code-security/scanner
  */
 
 import fs from 'node:fs/promises'

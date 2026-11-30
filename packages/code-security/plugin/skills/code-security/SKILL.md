@@ -3,10 +3,10 @@ name: code-security
 description: Use quando a tarefa envolver segurança de código - varrer o workspace em busca de segredos, injeção e criptografia fraca, revisar o diff do Git, auditar dependências, aceitar uma linha de base ou gerar relatório SARIF/Markdown. Tambem quando o usuario falar em "segurança de código", "vulnerabilidade", "SAST", "segredo no código", "revisar o diff" ou "auditar dependências".
 ---
 
-# Code security (portado do dsh-code-security)
+# Segurança de código
 
 Dez ferramentas de revisão de segurança sobre o workspace da sessão, com as mesmas
-regras, a mesma linha de base e o mesmo gate de severidade do plugin do DSH Harness.
+regras, a mesma linha de base e o mesmo gate de severidade.
 
 ## Antes de comecar
 
@@ -99,7 +99,22 @@ aprovacao de seguranca. Nao afirme que o codigo esta seguro.
 A configuracao fica em `~/.mcode-suite/code-security.json` (ou no caminho apontado
 por `MCODESUITE_CODE_SECURITY_CONFIG`): `engines`, `enginePaths`,
 `engineTimeoutMs`, `osvDatabaseDir`, `maxFiles`, `maxFileBytes`, `failOn` e
-`stateDir`. O estado (linha de base, cobertura, historico) fica por padrao em
+`stateDir`.
+
+## Onde a varredura pode acontecer
+
+O alvo precisa ficar dentro da raiz autorizada. Por padrao, a raiz e a pasta do
+usuario (e o cliente MCP expoe essa pasta); com `workspaceRoot` na configuracao, a raiz
+vira o diretorio que voce autorizar - e' a escolha do usuario sobre o que pode ser
+varrido. Exemplo no ambiente CloudPilot:
+
+```json
+{ "workspaceRoot": "D:\\Projetos" }
+```
+
+Um alvo fora dessa raiz e' recusado com a mensagem de que o alvo deve permanecer dentro
+do workspace. Se o usuario pedir para varrer um projeto que esta fora da raiz, peça para
+ajustar `workspaceRoot` - nao contorne o limite. O estado (linha de base, cobertura, historico) fica por padrao em
 `~/.mcode-suite/code-security-state/<workspace>` - na pasta do usuario, nunca dentro
 do pacote instalado. Um `stateDir` relativo (por exemplo `.code-security`) no
 arquivo de configuracao volta a gravar o estado junto do projeto.

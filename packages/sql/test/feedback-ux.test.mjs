@@ -8,7 +8,7 @@ import { annotateError, buildSqlTools, connectionErrorHint, resolveConfig } from
 const cleanups = []
 
 function makeTools() {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-ux-'))
+  const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-ux-'))
   const cfg = resolveConfig({ connections: [{ name: 'local', engine: 'sqlite', file: join(dir, 'ux.db') }], maxRows: 100 })
   const { tools, adapters } = buildSqlTools(cfg, () => 'ask')
   cleanups.push(async () => {
@@ -78,7 +78,7 @@ test('sql_exec: com 0 linhas afetadas, lembra de conferir a condição e mostra 
 })
 
 test('sql_query: a renderização padrão em tabela Markdown mostra com clareza o tempo e o aviso de colunas mascaradas', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-ux-redact-'))
+  const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-ux-redact-'))
   const cfg = resolveConfig({
     connections: [{ name: 'local', engine: 'sqlite', file: join(dir, 'ux-r.db') }],
     redactColumns: true,

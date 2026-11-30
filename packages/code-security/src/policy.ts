@@ -2,7 +2,7 @@
  * Arquivo de política do projeto .code-security.json: diretórios excluídos,
  * regras ignoradas e limiar do gate.
  *
- * @module dsh-code-security/policy
+ * @module mcode-code-security/policy
  */
 
 import fs from 'node:fs/promises'

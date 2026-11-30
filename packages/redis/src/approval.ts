@@ -1,7 +1,7 @@
 /**
  * Leitura da política de aprovação do host sem importar uma segunda cópia dos serviços dele.
  *
- * @module dsh-redis/approval
+ * @module mcode-redis/approval
  */
 
 /** Política de aprovação efetiva da sessão. */
@@ -50,6 +50,6 @@ export function approvalProblem(policy: ApprovalPolicy, setting: string): string
  */
 export function approvalPolicyUnknownReason(setting: string): string {
   return 'Não foi possível ler a política de aprovação do host; o plugin vai pedir confirmação mesmo assim. '
-    + 'Verifique o serviço de aprovação do DSH ou defina ' + setting + '=false / '
+    + 'Verifique a política de aprovação do host ou defina ' + setting + '=false / '
     + 'Host approval policy unavailable; the plugin will still ask for confirmation.'
 }

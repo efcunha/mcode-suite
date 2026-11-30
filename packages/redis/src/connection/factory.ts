@@ -1,7 +1,7 @@
 /**
  * Fábrica de conexões: transforma uma conexão resolvida em um cliente ioredis pronto para uso.
  *
- * @module dsh-redis/connection/factory
+ * @module mcode-redis/connection/factory
  */
 // A ponte de require entra antes do ioredis: no bundle ESM, e' ela que permite ao driver
 // (CommonJS) resolver os modulos nativos do Node.

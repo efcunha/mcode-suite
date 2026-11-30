@@ -1,7 +1,7 @@
 /**
  * Operações de conjunto ordenado: pontuações, rankings e consultas por faixa de pontuação.
  *
- * @module dsh-redis/operations/zset
+ * @module mcode-redis/operations/zset
  */
 import { dv, ek, ev, run, type OpsContext } from './context.js'
 

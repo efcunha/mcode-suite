@@ -1,126 +1,262 @@
-# dsh-sql Usage Guide
+# SQL plugin usage guide
 
-[Overview](../README.en.md) · [Full reference](REFERENCE.en.md) · [Changelog](../CHANGELOG.md) · [Validation](VALIDATION.en.md) · [Português (Brasil)](USAGE.md)
+[Overview](../README.en.md) · [Full reference](REFERENCE.en.md) · [Plugin skill](../plugin/skills/sql/SKILL.md) · [Release notes](../CHANGELOG.md) · [Português (Brasil)](USAGE.md)
 
-## Get Started in 3 Steps
+This guide covers the plugin installation in **MiniMax Code**, the user configuration file, the tunnel to remote databases, the write approval flow and the reference for the six tools.
 
-### Step 1: Add Your Database Connection (Applies Live)
+## 1. Installation on MiniMax Code
 
-**Option A (Recommended): Visual DSH Settings Panel**
+The plugin is a **local plugin**: a stdio MCP server (`mcode-sql`) and the `sql` Skill. There is no registry publication; the package comes out of the suite build.
 
-Open **DSH → Settings → Banco de dados** (also accessible from **Settings → Built-in Plugins → Banco de dados** or **Plugins → Banco de dados**):
+| | Path |
+| :--- | :--- |
+| Source code | `D:\Projetos\mcode-suite\packages\sql` |
+| Installed package | `C:\Users\ECUNHA\.minimax\plugins\mcode-sql` |
 
-> The settings panel of this build is intentionally pinned to Brazilian Portuguese, whatever the DSH interface language is — the menu entries above therefore read «Banco de dados» rather than «SQL Databases».
+At the suite root (`D:\Projetos\mcode-suite`):
 
-- Visually add, edit, and remove one or more connections (`sqlite`, `mysql`, or `postgres`) — fill individual fields or paste a connection URI via `url` (`postgres://` / `postgresql://` / `mysql://` / `sqlite:` / `file:`, including `?sslmode=` / `?ssl=`, with explicit fields taking precedence);
-- Use one-click **Test** / **Test draft** to check connectivity, latency, and table count before saving; `password` fields are secret-masked (left blank on edit preserves the stored password, with an optional clear checkbox) and **changes take effect immediately on save without restarting DSH**;
-- For cloud databases, set `ssl` per connection (both Settings and `cordis.patch.yml` support `disable` / `allow` / `prefer` / `require` / `verify-ca` / `verify-full`, booleans, and `{ rejectUnauthorized, ca }`; `ca` accepts PEM text or a local certificate file path, failing fast with an explicit error if the file does not exist);
-- For production replicas, turn on `readOnly` globally or per connection to block writes across the plugin, approval gate, and database driver;
-- To keep sensitive fields from reaching the model, enable live-reloadable `redactColumns` (`false` by default; `true` enables built-in password/secret/token patterns, or pass custom column substrings and `/regex/` patterns to mask non-null cells to `[REDACTED]`).
-
-**Option B: Environment Variables + `cordis.patch.yml`**
-
-```yaml
-- id: sql
-  name: 'dsh-sql'
-  config:
-    connections:
-      - name: local
-        engine: sqlite
-        file: E:\data\app.db          # or :memory:; also supports url: sqlite:///path/to/app.db
-      - name: prod
-        engine: postgres
-        host: db.internal             # or url: postgres://readonly_user@db.internal:5432/app?sslmode=verify-full
-        port: 5432
-        user: readonly_user
-        database: app
-        readOnly: true                # per-connection read-only lock (blocks writes on this connection only)
-        ssl: require                  # disable / allow / prefer / require / verify-ca / verify-full / { rejectUnauthorized, ca }
-        # Prefer env var DSH_SQL_PASSWORD_PROD, or fill password in DSH Settings
-      - name: legacy
-        engine: mysql
-        url: mysql://root@127.0.0.1:3306/legacy
-        ssl: disable                  # disable only on trusted local networks; use require / verify-ca / verify-full for cloud DBs
-    maxRows: 1000                     # read query row cap (1–10000)
-    queryTimeoutMs: 60000             # per-query timeout (default 60s)
-    execTimeoutMs: 120000             # per-write timeout (default 120s, also forwarded server-side on PG/MySQL)
-    readOnly: false                   # true disables sql_exec globally (or set readOnly per connection)
-    writeApproval: true               # require confirmation before writes (default true, applies live)
-    redactColumns: false              # true for built-in secret patterns, or ["phone", "/^card_/i"] -> [REDACTED] (applies live)
+```bash
+npm install               # root dependencies (first time only)
+npm run build             # packages plugins/<package>/ (manifest + server.mjs)
+npm run install:plugins   # copies to C:\Users\ECUNHA\.minimax\plugins
 ```
 
-> When no connections are configured yet, the plugin provides a temporary `:memory:` SQLite connection named `default` for instant sandboxing and clearly notes that no external database has been added yet.
-> Connection `url` also reads `sslmode` / `ssl` query parameters (supporting all 6 cloud modes); explicit fields take precedence over `url`, and password resolution follows explicit `password` → `url` password → `DSH_SQL_PASSWORD_<NAME_UPPER>`.
+**To reinstall after changing the code:** run `npm run build` and then `npm run install:plugins`, at the suite root. The build uses esbuild and produces a self-contained `server.mjs`, with no external `node_modules`; `install:plugins` rebuilds the plugin folder from `plugins/mcode-sql`.
 
-### Step 2: Let the Assistant Discover Schema & Scale First
+After installing, **start a new MiniMax Code session**: the MCP servers enter the tool catalog of the next session.
 
-Before running analytics or edits, ask the assistant to check connectivity, filter tables with `schema` / `pattern` (PostgreSQL includes regular/partitioned tables, views, materialized views, and foreign tables), and inspect a single `table` or up to 20 `tables` concurrently for column definitions (including defaults, PostgreSQL `enumValues`, and comments), indexes, foreign keys, and table sizes so it never guesses names or scans oversized tables blindly.
+### Verification
 
-### Step 3: Query Safely in Read-Only Mode, Approve Writes Statement-by-Statement
+```bash
+node scripts/smoke-mcp.mjs sql         # packages, boots the server and runs initialize + tools/list
+node scripts/verify-install.mjs sql     # boots the installed package the way the Desktop does
+node scripts/validate-plugin.mjs sql    # checks the MiniMax Plugin V1 format
+npm run typecheck                       # tsc of the runtime and of the four packages
+npm test                                # inherited suite of the four plugins
+```
 
-- Read queries run through dialect-aware lexer guards, engine-level read-only enforcement (SQLite `PRAGMA query_only = ON`; MySQL/PostgreSQL independent `READ ONLY` transactions rolled back afterward, with PostgreSQL `NO SCROLL CURSOR` connection reuse on bounded unparameterized queries), server-side timeouts and cancellation, and streaming row caps (`maxRows` / per-call `limit`), supporting parameterized `params`, `redactColumns` masking (`[REDACTED]`), `durationMs` timing, and `table` / `markdown` / `csv` / `json` output (default `table` renders as GFM Markdown tables);
-- Whenever a write or DDL script is needed, `sql_exec` supports parameterized `params` (single statement), multi-statement scripts across SQLite, MySQL, and PostgreSQL, and server-side write timeouts; the `writeApproval` card identifies the **target connection** (name, engine, target host/db or file — never passwords), displays bound `params` (`$1=...` on PostgreSQL, `[1]=...` on SQLite/MySQL), surfaces automatic `⚠️ Avisos de risco crítico` warnings for `DROP` / `TRUNCATE` / unfiltered `DELETE` / `UPDATE`, and lists every statement and statement type using the target engine's lexer (fast-denying unknown connection names without prompting) before anything touches your database.
+## 2. Configuration
 
----
+### 2.1 Where the file lives
 
-## Copy-Ready Prompts for Everyday Work
+The configuration is a **user JSON file, outside the repository**. The resolution order is:
 
-- **Explore an unfamiliar database**
-  > Run a SQL health check, then list all tables and row counts in the `prod` connection and explain the core schema.
-- **Answer business questions without guessing column names**
-  > Inspect the `users` and `subscriptions` schemas first, then run a read-only query counting new paid subscriptions over the last 30 days grouped by plan.
-- **Export query results as CSV or JSON**
-  > Query the 50 most recent rows in `failed_jobs` and return them in `csv` format so I can paste them into a spreadsheet.
-- **Safe data fix (verify row -> approve write -> verify result)**
-  > Query order `ORD-2026-09` in `orders` first so I can check its current state, then prepare the update statement for approval, and query the row again afterward to verify.
+| Order | Source | Path |
+| :-- | :--- | :--- |
+| 1 | Environment variable | `MCODESUITE_SQL_CONFIG=<path to the JSON file>` |
+| 2 | Configuration folder | `~/.mcode-suite/sql.json` (or `<MCODESUITE_HOME>/sql.json`, when `MCODESUITE_HOME` is set) |
 
----
+The file is read when the MCP server boots. **Changing the configuration requires restarting MiniMax Code.**
 
-## Quick Troubleshooting Checklist
+If the file does not exist — or is invalid JSON — the server **still boots**, with a temporary in-memory SQLite connection named `default` (`:memory:`). `sql_list` and `sql_health` warn that you are on the in-memory database; do not draw business conclusions from a result that comes from that connection.
 
-Run `sql_health` first (pings each connection, checks approval readiness, and attaches actionable next steps to any failure):
+### 2.2 Full example
 
-| Symptom | Usual Cause | Quick Fix |
-| :--- | :--- | :--- |
-| Only `default (sqlite @ :memory:)` appears | No external connection configured yet | Add your database in **DSH → Settings → Banco de dados** (or **Settings → Built-in Plugins → Banco de dados** / **Plugins → Banco de dados**), test it, and save (applies live) |
-| `ECONNREFUSED` / `ETIMEDOUT` | Server stopped, wrong `host`/`port`, or firewall | Verify server status and `host`/`port`; raise `queryTimeoutMs` for slow networks |
-| TLS/SSL handshake or certificate error (`self-signed` / `certificate` / `no encryption` / missing CA file) | Cloud DB requires TLS, self-signed cert failed verification, or `ssl.ca` path does not exist | Set `ssl` or `url` `?sslmode=`: supports `"disable"` / `"allow"` / `"prefer"` / `"require"` / `"verify-ca"` / `"verify-full"` (`require` / `verify-ca` / `verify-full` for cloud DBs); `{ rejectUnauthorized: false }` or an existing `ca` file path / PEM text for self-signed certs; `"disable"` only on trusted local networks |
-| `Access denied` / `password authentication failed` | Wrong username or password | Update `user`/`password` in **Settings → Banco de dados** (verify with **Test**) or set `DSH_SQL_PASSWORD_<NAME_UPPER>` |
-| `Unknown database` / `database "…" does not exist` | Typo in `database` or DB not created | Check the `database` field in your connection config |
-| `SQLITE_CANTOPEN` | Missing file path or directory permissions | Check the SQLite path and read/write permissions |
-| `no such table` / `relation "…" does not exist` | Table name case or schema mismatch | Call `sql_schema` without `table`/`tables` (optionally with `schema` / `pattern`; PostgreSQL includes materialized views) first to list exact table names |
-| `sql_exec` says confirmation is unavailable (`never`) | Session policy disables interactive prompts | Switch to an `ask`-capable mode, enable global or all-connections `readOnly` if writes are unneeded (`sql_health` treats all-readOnly setups as healthy), or explicitly set `writeApproval: false` if intended |
-| Write reports "0 rows affected" | `WHERE` matched nothing, or DDL/multi-statement script | Re-check target rows with `sql_query` |
+```json
+{
+  "connections": [
+    {
+      "name": "local",
+      "engine": "sqlite",
+      "file": "C:/data/app.db"
+    },
+    {
+      "name": "prod",
+      "engine": "postgres",
+      "url": "postgres://readonly@db.internal:5432/app?sslmode=require",
+      "readOnly": true
+    },
+    {
+      "name": "legacy",
+      "engine": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "user": "root",
+      "database": "legacy"
+    }
+  ],
+  "maxRows": 1000,
+  "queryTimeoutMs": 60000,
+  "execTimeoutMs": 120000,
+  "readOnly": false,
+  "writeApproval": true,
+  "redactColumns": false
+}
+```
 
----
+### 2.3 Global fields
 
-## Tool & Safety Reference
+| Field | Type | Default | Range / effect |
+| :--- | :--- | :--- | :--- |
+| `connections` | array | one in-memory SQLite connection (`default`, `:memory:`) | The connection list; without it, the plugin uses the in-memory database |
+| `maxRows` | integer | `1000` | Must be > 0; capped at `10000`. Limits every read-only query |
+| `queryTimeoutMs` | number (ms) | `60000` | Must be > 0; clamped to the 5 s to 600 s range |
+| `execTimeoutMs` | number (ms) | `120000` | Must be > 0; clamped to the 5 s to 600 s range |
+| `readOnly` | boolean | `false` | `true` disables `sql_exec` across the plugin |
+| `writeApproval` | boolean | `true` | `false` turns the write approval off (use with care) |
+| `redactColumns` | boolean or string array | `false` | `true` enables the built-in redaction rules; an array defines the patterns |
 
-### Registered Tools
+### 2.4 Connection fields
 
-| Tool | Purpose & Key Parameters | Safety Guardrails |
-| :--- | :--- | :--- |
-| `sql_list` | Concurrently list connections & run `SELECT 1` probes with `readOnly` / `SSL` tags | Never echoes passwords; flags temporary `:memory:` fallback |
-| `sql_schema` | List tables (optional `schema` / `pattern` substring or `*` wildcard filter; PostgreSQL includes regular/partitioned tables, views, materialized views, and foreign tables), or inspect one `table` (`schema.table`) or batch `tables` (up to 20 tables concurrently, lower priority than `table`) with columns (type, nullability, PK, default, PostgreSQL `enumValues`, comment), table comment, indexes, and foreign keys | Strict table/schema reference parsing, 0-column early exit, parallel metadata fetching (MySQL/PG), and per-table error isolation in batch mode |
-| `sql_stats` | Table count, per-table row counts & sizes (PostgreSQL multi-schema + `pg_total_relation_size`; MySQL `BASE TABLE`; SQLite exact counts with `sqlite_stat1` fallback above 200 tables), and total DB size | Quoted identifiers, isolated per-table errors, and event-loop yields |
-| `sql_query` | Read-only SQL with `sql`, `connection`, optional `limit` (clamped to `maxRows`), parameterized `params` (`?` for SQLite/MySQL, `$1`/`$2` for PostgreSQL), and `format` (`table` / `markdown` / `csv` / `json`; default `table` renders as GFM Markdown tables); returns `durationMs` and matched `redactedColumns` | Dialect-aware lexer guard + single-statement/no-write-CTE/no-row-lock + SQLite `PRAGMA query_only = ON` per query + MySQL/PG `READ ONLY` rollback (PG `NO SCROLL CURSOR` reuse on bounded unparameterized queries) + server-side timeout & cancellation + streaming row cap + `redactColumns` masking |
-| `sql_exec` | Writes & DDL with `sql`, `connection`, optional `params` (single statement), and multi-statement scripts across SQLite, MySQL, and PostgreSQL; returns `changes` & `durationMs` | Global & per-connection `readOnly` locks + fast-deny for unknown connection names + approval card displaying target connection, bound `params` (`$1=...` / `[1]=...`), automatic `⚠️ Avisos de risco crítico` warnings (`DROP` / `TRUNCATE` / unfiltered `DELETE` / `UPDATE`), and engine-aware statement breakdown (MySQL runs statements sequentially with `multipleStatements: false`) + server-side write timeout |
-| `sql_health` | Concurrent per-connection ping & security policy self-check (including `redactColumns` and `redactPatternCount`) | Per-connection ping + `readOnly`/`SSL` tags + approval channel verification (recognizes both global `readOnly` and all-connections-`readOnly` setups) |
+| Field | Type | Default | Notes |
+| :--- | :--- | :--- | :--- |
+| `name` | string | — | **Required**. Unique, case-insensitive. This is the value used in `connection` on the tools |
+| `engine` | string | — | **Required**: `sqlite`, `mysql` or `postgres` |
+| `url` | string | — | `postgres://`, `postgresql://`, `mysql://`, `sqlite:` or `file:`. Accepts `?sslmode=` and `?ssl=` |
+| `host` | string | `localhost` | Only for `mysql`/`postgres` |
+| `port` | number | `5432` (PostgreSQL) · `3306` (MySQL) | From 1 to 65535 |
+| `user` | string | `` | Only for `mysql`/`postgres` |
+| `password` | string | `` | Prefer the environment variable (see below) |
+| `database` | string | — | **Required** for `mysql`/`postgres`; the plugin refuses a connection without it |
+| `file` | string | `:memory:` | Only for `sqlite`; path to the database file |
+| `readOnly` | boolean | `false` | `true` blocks `sql_exec` **on that connection only** |
+| `ssl` | boolean, string or object | — | Only for `mysql`/`postgres`; see `TLS and SSL` |
 
-### Data Precision, Security & Runtime Notes
+When the same field appears in the `url` and explicitly, **the explicit field wins** — except for the password, which follows the precedence in section 2.6.
 
-- **Engine-level read-only defense-in-depth & PostgreSQL cursor reuse**: Beyond the dialect-aware lexer guard, SQLite enforces `PRAGMA query_only = ON` on every `sql_query` (and persistently with defensive mode enabled when `readOnly: true`); MySQL and PostgreSQL run every query inside an independent `READ ONLY` transaction rolled back afterward (PostgreSQL uses the extended query protocol to reject multi-commands, and for bounded unparameterized `SELECT` / `WITH` / `VALUES` / `TABLE` queries uses `DECLARE _dsh_cursor NO SCROLL CURSOR` + `FETCH` so connections return cleanly to the pool on `ROLLBACK`; other queries fall back to streaming).
-- **Timeouts and cancellation**: Observes Harness `exec.signal` and `queryTimeoutMs` / `execTimeoutMs`. SQLite executes in a separate process so long queries leave the host responsive. Timeout or active cancellation terminates that process and waits for exit before rejecting. Requests on one connection run serially; cancelling a queued request does not interrupt another active request. PostgreSQL uses `SET LOCAL statement_timeout` for queries and `SET/RESET statement_timeout` for writes; MySQL uses driver timeouts. Aborted MySQL/PostgreSQL operations also attempt server-side cancellation (`KILL QUERY ?` / `pg_cancel_backend`) and discard the dedicated connection.
-- **SQLite state after interruption**: File databases reopen on the next request and retain committed data. An interrupted connection loses uncommitted transactions, temporary tables and `ATTACH` state, so requests already queued on that connection also fail; writes are never replayed automatically. An interrupted `:memory:` database cannot be recovered and its connection is explicitly invalidated. Reloading the plugin creates a new empty memory database; use a file database for data you need to retain. If a write is interrupted before its result arrives, its error reports that it may already have committed: verify the data before retrying.
-- **Sensitive column redaction (`redactColumns`)**: Defaults to `false` and reloads live from native Settings; `true` enables 12 built-in case-insensitive substring patterns (`password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `access_key`, `private_key`, `credential`, `auth_key`, `session_key`), or pass a custom `string[]` of case-insensitive substrings and `/regex/` patterns (`i` / `u` flags only). Matched non-null values are replaced with `[REDACTED]` across `table` / `markdown` / `csv` / `json` (preserving `NULL`), reported in `redactedColumns`, and summarized by `sql_health`.
-- **Lossless bigints, compact BLOBs & JSON rendering**: Safe integers stay `number` while larger `bigint` values serialize as exact decimal strings; `Uint8Array`/`Buffer` values render as `0x...` up to 64 bytes and `<BLOB N bytes, hex: 0x...>` when larger; objects/arrays (e.g. PostgreSQL `jsonb`) format as JSON rather than `[object Object]`.
-- **Markdown tables, duplicate columns & latency reporting**: `sql_query` adds `format: "markdown"` for standard GFM Markdown tables, and default `table` rendering also formats as GFM Markdown tables (within the 20-row and 8000-char render budget); both `sql_query` and `sql_exec` return and render `durationMs`; `format: "json"` switches to `{ columns, rows }` when duplicate column names appear so values are never overwritten; all four formats report exact `rowCount` and truncation warnings when the row cap is hit.
+### 2.5 Examples
 
-## Remote Databases over an SSH Tunnel
+**CloudPilot environment** (PostgreSQL on the VPS, reached through the SSH tunnel on `127.0.0.1:15432`):
 
-The plugin speaks TCP directly to the database; it does not open an SSH tunnel by itself. If PostgreSQL/MySQL is only reachable from the server (firewall, container without a published port, restricted `pg_hba`), open a local port forward and point the connection at `127.0.0.1`.
+```json
+{
+  "connections": [
+    {
+      "name": "cloudpilot",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 15432,
+      "user": "cloudpilot",
+      "database": "cloudpilot",
+      "readOnly": true
+    }
+  ],
+  "maxRows": 1000,
+  "readOnly": true,
+  "writeApproval": true
+}
+```
 
-Example (Windows + OpenSSH), forwarding local port 15432 straight to the server's PostgreSQL:
+**Local SQLite:**
+
+```json
+{
+  "connections": [
+    { "name": "local", "engine": "sqlite", "file": "D:/Projetos/app/data/app.db" }
+  ]
+}
+```
+
+**MySQL with the password in the environment:**
+
+```json
+{
+  "connections": [
+    {
+      "name": "mysql-dev",
+      "engine": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "user": "app",
+      "database": "app"
+    }
+  ]
+}
+```
+
+### 2.6 Password
+
+The password **does not go into the repository**. Every connection reads its password from its own environment variable:
+
+```powershell
+$env:MCODESUITE_SQL_PASSWORD_CLOUDPILOT = '<password>'
+```
+
+The variable name is the connection name in uppercase, with everything that is not a letter or a digit turned into `_`:
+
+| Connection | Variable |
+| :--- | :--- |
+| `cloudpilot` | `MCODESUITE_SQL_PASSWORD_CLOUDPILOT` |
+| `prod` | `MCODESUITE_SQL_PASSWORD_PROD` |
+| `mysql-dev` | `MCODESUITE_SQL_PASSWORD_MYSQL_DEV` |
+
+Precedence, from highest to lowest:
+
+1. the connection `password` field;
+2. the password embedded in the `url` (`postgres://user:password@host/database`);
+3. the `MCODESUITE_SQL_PASSWORD_<NAME>` environment variable.
+
+The password never shows up in the approval card, in the connection listing or in the error logs.
+
+### 2.7 TLS and SSL
+
+The `ssl` field accepts:
+
+| Value | Meaning |
+| :--- | :--- |
+| `true` / `false` | Turns TLS on or off |
+| `"disable"` | No TLS (only on a trusted local network) |
+| `"allow"` | Optional TLS |
+| `"prefer"` | TLS if the server offers it |
+| `"require"` | Mandatory TLS, without certificate validation |
+| `"verify-ca"` | TLS with chain validation |
+| `"verify-full"` | TLS with chain and host name validation |
+| `{ "rejectUnauthorized": false }` | Accepts a self-signed certificate |
+| `{ "ca": "<path or PEM>" }` | Trusts the given CA |
+
+The `url` accepts the same set through `?sslmode=` or `?ssl=` (with `true`/`false`/`1`/`0`). When both exist, the explicit `ssl` field wins. For a self-signed certificate use `{ "rejectUnauthorized": false }` or provide a valid `ca`: a non-existent path fails with an explicit error.
+
+### 2.8 Configuration validation
+
+The configuration is validated when the server boots. Common errors:
+
+| Message | Cause |
+| :--- | :--- |
+| `Each connection in connections needs a name field.` | Connection without `name` |
+| `Duplicate connection name: ...` | Two equal names, ignoring case |
+| `The engine of connection ... must be sqlite / mysql / postgres.` | Missing or invalid `engine` |
+| `Connection ... has no database field.` | `mysql`/`postgres` without `database` |
+| `maxRows must be an integer greater than 0.` | `maxRows` zeroed or negative |
+| `Invalid ssl configuration for connection ...` | `ssl` outside the accepted modes, or an object with an unknown field |
+| `redactColumns must be a boolean or a non-empty string array.` | `redactColumns` with an invalid type |
+
+An invalid configuration **does not bring the server down**: the error is reported and the plugin boots without configuration.
+
+## 3. Remote databases over an SSH tunnel
+
+The plugin talks TCP straight to the database; it **does not open an SSH tunnel by itself**. If PostgreSQL or MySQL is only reachable through the server (firewall, container with no published port, restricted `pg_hba`), open a local port forward and point the connection at `127.0.0.1`.
+
+### 3.1 CloudPilot environment
+
+The CloudPilot PostgreSQL runs on the VPS, inside the `postgres` container, with no port published on the host. The tunnel is opened by the script `D:\Projetos\Login-Cloud-Services.ps1`, which listens on `127.0.0.1:15432` and forwards to the container.
+
+```powershell
+pwsh -File D:\Projetos\Login-Cloud-Services.ps1
+```
+
+The matching connection:
+
+```json
+{
+  "connections": [
+    {
+      "name": "cloudpilot",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 15432,
+      "user": "cloudpilot",
+      "database": "cloudpilot",
+      "readOnly": true
+    }
+  ]
+}
+```
+
+**If the tunnel is not up, the connection fails with `ECONNREFUSED`.** Run the script before using the tools: it is idempotent and, if the port is already open, it only reports that the tunnel is active.
+
+### 3.2 Any other server
+
+Example with OpenSSH on Windows, forwarding local port 15432 to the server's PostgreSQL:
 
 ```powershell
 ssh -i $env:USERPROFILE\.ssh\id_ed25519_contabo -N `
@@ -128,85 +264,277 @@ ssh -i $env:USERPROFILE\.ssh\id_ed25519_contabo -N `
   -L 127.0.0.1:15432:127.0.0.1:5432 admin@server.example
 ```
 
-On the CloudPilot VPS, where PostgreSQL runs in a rootless container and publishes no port on the host, the tunnel target is the `pg-tunnel` container (`alpine/socat` published on `127.0.0.1:15432`), and the forward goes to `127.0.0.1:15432` on the VPS itself. The helper `scripts/ssh-tunnel-postgres.ps1` brings the tunnel up and validates it idempotently using exactly that target by default (`-RemotePort 15432`); run it with `pwsh -File scripts/ssh-tunnel-postgres.ps1`.
+And the connection:
 
-Then configure the connection (the profile's `cordis.patch.yml` or the **Settings → Built-in Plugins → Banco de dados** panel):
-
-```yaml
-connections:
-  - name: remote
-    engine: postgres
-    host: 127.0.0.1
-    port: 15432
-    user: readonly
-    password: '...'          # or DSH_SQL_PASSWORD_REMOTE in the DSH environment
-    database: app
-    readOnly: true
-    ssl: disable             # the traffic is already encrypted inside the SSH tunnel
+```json
+{
+  "connections": [
+    {
+      "name": "remote",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 15432,
+      "user": "reader",
+      "database": "app",
+      "readOnly": true,
+      "ssl": "disable"
+    }
+  ]
+}
 ```
+
+The `"ssl": "disable"` setting is the right one here, because the traffic is already encrypted inside the SSH tunnel.
 
 Recommendations:
 
-- Use a dedicated read-only database account (`GRANT pg_read_all_data`, `ALTER ROLE ... SET default_transaction_read_only = on`) instead of the application credential.
-- The tunnel is a user process: it goes down when the machine restarts. Run the helper again (or schedule it) before using the connection; if the port is closed, `sql_health` reports the connection as unavailable.
+- Use a dedicated read-only database user (`GRANT pg_read_all_data`, `ALTER ROLE ... SET default_transaction_read_only = on`) instead of the application credential.
+- The tunnel is a user process: it goes down when the machine reboots. Run the script again (or schedule it) before using the connection.
 - If the remote endpoint changes (recreated container), update the forward target and restart the tunnel.
 
-## Installing on DSH
+## 4. Writes: always with confirmation
 
-This plugin ships as an npm package and can be installed in the DSH **desktop** profile (local app) or the
-**web** profile (DSH web).
+`sql_exec` (writes and DDL) goes through the approval gate. Over MCP, the boolean `confirm` parameter shows up on that tool only.
 
-**Desktop profile:**
+1. Call `sql_exec` normally.
+2. The **first call runs nothing**: the answer is the approval card, with the target connection, the bound parameters, the separated statements and the risk warnings.
+3. Show the card to the user and **ask for confirmation**.
+4. Only after the confirmation, repeat the **same** call with `confirm: true`.
+5. If the change needs verification, check it with a `sql_query`.
 
-```bash
-dsh plugin --profile desktop add dsh-sql
+The first call answers like this:
+
+```text
+CONFIRMACAO NECESSARIA — a operação exige aprovação do usuário.
 ```
 
-**Web profile:**
+The card carries:
 
-```bash
-dsh plugin --profile web add dsh-sql
+- the **target connection** (name, engine and address, never the password);
+- the **bound parameters** (`$1=...` on PostgreSQL, `[1]=...` on SQLite/MySQL);
+- the **separated statements**, following the target engine lexer, with the count per type;
+- the **risk warnings** (`⚠️`): `DROP`, `TRUNCATE` and `DELETE`/`UPDATE` without `WHERE`.
+
+### 4.1 Read-only mode
+
+- `readOnly: true` **globally** disables `sql_exec` on every connection.
+- `readOnly: true` **on the connection** disables `sql_exec` on that one only.
+- In both cases the refusal is immediate and the confirmation changes nothing: it is configuration, not approval.
+- Reading through `sql_query` stays allowed, and `sql_health` reports the state.
+
+For a query-only workflow, prefer a global `readOnly: true` over relying on the approval gate.
+
+## 5. Row limit, timeout and redaction
+
+### 5.1 Row limit
+
+- `maxRows` limits every read-only query: **1000 by default**, **10000 at most**.
+- `limit` narrows a query further and can never go above `maxRows`.
+- The result carries `rowCount` and `truncated` (`true` when the limit was reached).
+- If `truncated` comes back `true`, refine the filter (`WHERE`) or ask for a larger `limit` before concluding.
+
+### 5.2 Timeout
+
+- `queryTimeoutMs` (60 s by default) applies to `sql_query`.
+- `execTimeoutMs` (120 s by default) applies to `sql_exec`.
+- On PostgreSQL and MySQL the timeout is also sent to the server; on SQLite the query runs in a separate process, so a long query does not block the agent.
+
+### 5.3 Sensitive column redaction
+
+- `redactColumns: true` enables 12 built-in substring rules, case-insensitive: `password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `apikey`, `access_key`, `private_key`, `credential`, `auth_key`, `session_key`.
+- `redactColumns: ["phone", "/^card_/i"]` defines your own patterns: a case-insensitive substring, or a regular expression `/pattern/` or `/pattern/flags` (only the `i` and `u` flags).
+- The **non-null** cells that match are replaced by `[REDACTED]` before rendering, in every format (`table`, `markdown`, `csv`, `json`). `NULL` is preserved.
+- The result carries `redactedColumns` with the columns that were hit, and `sql_health` reports whether redaction is on.
+
+## 6. Tool reference
+
+### 6.1 Overview
+
+| Tool | What it does | Confirmation | Timeout |
+| :--- | :--- | :--- | :--- |
+| `sql_list` | Lists the connections and tests each one with `SELECT 1`, in parallel | no | 30 s |
+| `sql_health` | Tests the connections and summarizes the security configuration | no | 30 s |
+| `sql_schema` | Lists tables or inspects columns, indexes and foreign keys | no | 30 s |
+| `sql_stats` | Number of tables and rows, and space used | no | 30 s |
+| `sql_query` | Read-only query with limit, parameters and format | no | `queryTimeoutMs` |
+| `sql_exec` | Writes and DDL | **yes** | `execTimeoutMs` |
+
+### 6.2 `sql_list`
+
+No parameters. For every connection it returns `name`, `engine`, the target (`file` or `host:port/database`), `readOnly`, `ssl` and the test result (`ok` or `error`). When there is no configuration, it adds `implicitMemoryDefault: true`.
+
+```json
+{ "name": "sql_list", "arguments": {} }
 ```
 
-From the UI, the equivalent is **Plugins → Add plugin** with the package name. **Restart the DSH** after
-installing: the profile composition is rebuilt on boot.
+### 6.3 `sql_health`
 
-Host requirement: DSH `>=0.2.2-rc.3`.
+No parameters. It returns `ok`, the state of each connection and the policy summary: `readOnly`, `writeApproval` (and `writeApprovalDetail`), `maxRows`, `queryTimeoutMs`, `execTimeoutMs`, `redactColumns` and `redactPatternCount`.
 
-### npm version vs this repository
-
-The command above installs the **latest version published on npm**, which may be **older** than the code in
-this repository — check `npm view dsh-sql version` and compare it with the `version` in this package's
-`package.json`. To run exactly the code here, install the local folder with `link:`, which creates a
-symbolic link to the folder and loads the code from there, with no rebuild and nothing published:
-
-```bash
-dsh plugin --profile desktop add link:/absolute/path/dsh-suite/packages/sql
-dsh plugin --profile web    add link:/absolute/path/dsh-suite/packages/sql
+```json
+{ "name": "sql_health", "arguments": {} }
 ```
 
-The suite's complete guide (package matrix, local install, removal, update and verification) is in
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+It is the first call to make when something fails: every error comes with a next-step hint.
 
-### Uninstall
+### 6.4 `sql_schema`
 
-```bash
-# Uninstall from the desktop profile
-dsh plugin --profile desktop remove dsh-sql
+| Parameter | Type | Optional | What it does |
+| :--- | :--- | :--- | :--- |
+| `table` | string | yes | One table; accepts `schema.table`. Without it, lists the tables |
+| `tables` | string array | yes | Up to 20 tables in parallel; `table` has priority |
+| `connection` | string | yes | Connection name; default: the first configured one |
+| `schema` | string | yes | Filters the list by schema (PostgreSQL) |
+| `pattern` | string | yes | Name filter: a case-insensitive substring or the `*` wildcard |
 
-# Uninstall from the web profile
-dsh plugin --profile web remove dsh-sql
+With `table`, the answer carries the columns (name, type, nullable, primary key, default value, PostgreSQL `enum` values and comment), the indexes and the foreign keys. With `tables`, the same for up to 20 tables.
+
+```json
+{ "name": "sql_schema", "arguments": { "connection": "cloudpilot", "pattern": "order*" } }
 ```
 
-### Development
+```json
+{
+  "name": "sql_schema",
+  "arguments": { "connection": "cloudpilot", "tables": ["orders", "users"] }
+}
+```
+
+### 6.5 `sql_stats`
+
+| Parameter | Type | Optional | What it does |
+| :--- | :--- | :--- | :--- |
+| `connection` | string | yes | Connection name; default: the first configured one |
+
+For each table it returns the name, the row count (approximate when the database only allows estimates) and the space used, plus the total size of the database.
+
+```json
+{ "name": "sql_stats", "arguments": { "connection": "cloudpilot" } }
+```
+
+### 6.6 `sql_query`
+
+| Parameter | Type | Optional | What it does |
+| :--- | :--- | :--- | :--- |
+| `sql` | string | **no** | The read-only SQL statement |
+| `connection` | string | yes | Connection name; default: the first configured one |
+| `limit` | integer | yes | Maximum rows for this query (>= 1, never above `maxRows`) |
+| `params` | array | yes | Bound values (`?` on SQLite/MySQL, `$1`/`$2` on PostgreSQL) |
+| `format` | string | yes | `table` (default), `markdown`, `csv` or `json` |
+
+Accepted statements: `SELECT`, `WITH`, `PRAGMA`, `SHOW`, `DESCRIBE` and `EXPLAIN`. The validation refuses multiple statements, a `CTE` that modifies data, `SELECT INTO`, `FOR UPDATE`/`FOR SHARE` and `PRAGMA` outside the allowed list. On MySQL and PostgreSQL every query runs in an independent read-only transaction with rollback.
+
+The answer carries `columns`, `rows`, `rowCount`, `truncated`, `maxRows`, `durationMs` and `redactedColumns`. In the `markdown`, `csv` and `json` formats the text also comes in `formatted`.
+
+```json
+{
+  "name": "sql_query",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "SELECT id, status, total FROM orders WHERE status = $1 ORDER BY created_at DESC",
+    "params": ["paid"],
+    "limit": 200,
+    "format": "markdown"
+  }
+}
+```
+
+### 6.7 `sql_exec`
+
+| Parameter | Type | Optional | What it does |
+| :--- | :--- | :--- | :--- |
+| `sql` | string | **no** | The write or DDL statement (a multi-statement script is accepted) |
+| `connection` | string | yes | Connection name; default: the first configured one |
+| `params` | array | yes | Bound values of the parameterized statement |
+| `confirm` | boolean | yes | `true` runs the write; without it, the plugin returns the approval card |
+
+It accepts `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP` and the like. It returns `changes` (affected rows), `connection` and `durationMs`.
+
+First call, which **does not run**:
+
+```json
+{
+  "name": "sql_exec",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "UPDATE orders SET status = $1 WHERE id = $2",
+    "params": ["paid", 42]
+  }
+}
+```
+
+After the user confirms, the same call with `confirm`:
+
+```json
+{
+  "name": "sql_exec",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "UPDATE orders SET status = $1 WHERE id = $2",
+    "params": ["paid", 42],
+    "confirm": true
+  }
+}
+```
+
+## 7. How to talk to the agent
+
+- **Explore an unknown database**
+  > Check the health of all my database connections and then show me which tables exist in the `cloudpilot` connection and how many rows each one has, approximately.
+- **Natural language query (so column names are not guessed)**
+  > First read the structure of the `users` and `subscriptions` tables to confirm the column names; then find out how many users signed up in the last 30 days, grouped by plan.
+- **Export to CSV or JSON**
+  > Use a read-only query to fetch the 50 most recent failure rows from the `failed_jobs` table and give it back to me in `csv` format.
+- **Safe data fix, verified before and after**
+  > First query the current value and status of order `ORD-2026-09` in the `orders` table so I can check it; if everything is fine, send the update statement for my approval and, after it runs, query it again to validate.
+
+Recommended procedure for an unknown database:
+`sql_health` → `sql_list` → `sql_schema` → `sql_query`.
+
+## 8. Troubleshooting
+
+| Symptom | Common cause | One-step fix |
+| :--- | :--- | :--- |
+| Only `default (sqlite @ :memory:)` shows up and no table | No external database was configured | Create `~/.mcode-suite/sql.json` with `connections`, restart MiniMax Code and run `sql_list` |
+| `ECONNREFUSED` / `ETIMEDOUT` | Database not started, wrong `host`/`port`, firewall or closed tunnel | Check host and port; in CloudPilot, run `D:\Projetos\Login-Cloud-Services.ps1` |
+| TLS/SSL handshake failure (`self-signed`, `certificate`, `no encryption`) | The database requires TLS, the self-signed certificate did not pass, or the `ssl.ca` path does not exist | Configure `ssl` or `?sslmode=`; use `{ "rejectUnauthorized": false }` or an existing `ca`; `"disable"` only on a trusted local network |
+| `Access denied` / `password authentication failed` | Wrong user or password | Check `user` and the `MCODESUITE_SQL_PASSWORD_<NAME>` variable |
+| `Unknown database` / `database "…" does not exist` | Wrong `database` or the database was not created | Check the connection's `database` field |
+| `SQLITE_CANTOPEN` | The SQLite path does not exist or the process has no permission | Check the path and the directory permissions |
+| `no such table` / `relation "…" does not exist` | Case mismatch or incompatible schema | Run `sql_schema` without `table`/`tables` (combine with `schema`/`pattern`) to get the real names |
+| `sql_exec` refused because of `readOnly` | `readOnly: true` globally or on the connection | Fix the configuration file and restart the server; it is configuration, not approval |
+| The write reports "0 rows affected" | The `WHERE` matched nothing, or it is DDL / a script | Recheck the target rows with `sql_query` |
+| `sql_exec` returns "CONFIRMACAO NECESSARIA" and nothing happens | The user confirmation did not reach the agent | Show the card to the user and, if they confirm, repeat the same call with `confirm: true` |
+
+## 9. Security rules in practice
+
+- No credential goes into the repository: the configuration lives in `~/.mcode-suite/sql.json` and the password in the environment variable.
+- Use `readOnly: true` for replicas and a dedicated read-only database user, instead of the application credential.
+- Turn on `redactColumns` when the result may contain secrets.
+- Keep `maxRows` low by default: it is what stops a query from dragging the whole database into the conversation.
+- Always write through `sql_exec`, with bound parameters (`params`) instead of concatenating values into the statement.
+- Ask the user for confirmation **before** repeating the call with `confirm: true`.
+
+## 10. Development
+
+The package inherits the code and the tests from the suite. To work on the plugin:
 
 ```bash
-# Typecheck, build & run full test suite (including real SQLite integration tests)
-pnpm install
-pnpm typecheck
-pnpm test
+# at the suite root
+npm run typecheck          # tsc of the runtime and of the four packages
+npm test                   # suite of the four plugins
+npm run build              # packages the plugins
+npm run install:plugins    # reinstalls into C:\Users\ECUNHA\.minimax\plugins
 ```
+
+Inside `packages/sql`:
+
+```bash
+npm run build           # tsc of the package
+npm test                # build + node --test
+```
+
+After any change to the code, **reinstall** (`npm run build` + `npm run install:plugins`) and start a new MiniMax Code session, so the MCP server boots with the new code.
 
 ## License
 
-MIT
+[MIT](../LICENSE)

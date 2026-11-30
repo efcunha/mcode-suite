@@ -1,7 +1,7 @@
 /**
  * Operações de lista: empilhamento, corte, ranges e bloqueio.
  *
- * @module dsh-redis/operations/list
+ * @module mcode-redis/operations/list
  */
 import { dv, ek, ev, run, runDedicated, type OpsContext } from './context.js'
 

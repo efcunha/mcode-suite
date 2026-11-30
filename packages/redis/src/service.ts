@@ -1,7 +1,7 @@
 /**
  * Serviço Redis do dsh-redis: a superfície pública entregue ao host e a outras plugins.
  *
- * @module dsh-redis/service
+ * @module mcode-redis/service
  */
 import type { RedisCodecConfig, RedisExecutorConfig, RedisLockConfig, RedisPoolConfig, ResolvedRedisConnection } from './config.js'
 import { createCodec } from './codec/index.js'

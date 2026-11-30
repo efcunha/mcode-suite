@@ -2,11 +2,11 @@
  * Superfície pública independente do framework: o núcleo do Redis pode ser testado isoladamente e
  * usado como biblioteca comum:
  *
- *   import { createRedis } from 'dsh-redis/core'
+ *   import { createRedis } from 'mcode-redis/core'
  *
  * Este módulo não depende do host DSH (Cordis).
  *
- * @module dsh-redis/core
+ * @module mcode-redis/core
  */
 export { createRedis } from './service.js'
 export type { RedisService, CreateRedisOptions, RedisServiceParams } from './service.js'

@@ -1,89 +1,297 @@
-> Referência completa de uso. A página inicial foi reorganizada por finalidade, instalação e fluxo de operação; aqui ficam os parâmetros detalhados, os limites, as regras de atualização e os links de validação histórica.
+> Referência completa do plugin SQL do MiniMax Code: parâmetros das ferramentas, campos de configuração, limites, mecânicas de segurança e catálogo de erros.
 
-# dsh-sql
+# SQL — referência
 
-[English](./REFERENCE.en.md) · [Visão geral](../README.md)
+[Português (Brasil)](./REFERENCE.pt-BR.md) · [English](./REFERENCE.en.md) · [Visão geral](../README.md) · [Guia de uso](USAGE.md)
 
-![Capa do plugin dsh-sql (marca CloudPilot)](https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/sql/assets/cover-cloudpilot.png)
+## 1. Identificação do plugin
 
-Conecte SQLite, MySQL ou PostgreSQL e, no DSH, gerencie conexões por um painel visual de configuração com aplicação imediata, consulte dados e inspecione esquemas e estatísticas em lote. Oferece proteção somente leitura no nível do motor, mascaramento de colunas sensíveis (`redactColumns`), limites de resultado e de tempo limite, porta de aprovação configurável para operações de escrita de alto risco e relatórios separados de estado da conexão e das permissões.
+| Item | Valor |
+| :--- | :--- |
+| Nome do pacote | `mcode-sql` |
+| Nome exibido | SQL |
+| Manifesto | `.minimax-plugin/plugin.json` |
+| Servidor MCP | `servers.mcp.json` → `mcode-sql`, tipo `stdio`, comando `node ./server.mjs` |
+| Skill | `skills/sql/SKILL.md` |
+| Código-fonte | `D:\Projetos\mcode-suite\packages\sql` |
+| Instalado em | `C:\Users\ECUNHA\.minimax\plugins\mcode-sql` |
 
-[![npm](https://img.shields.io/npm/v/dsh-sql)](https://www.npmjs.com/package/dsh-sql) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-sql-downloads.svg)](https://www.npmjs.com/package/dsh-sql) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-sql-total-downloads.svg)](https://www.npmjs.com/package/dsh-sql)
+O servidor MCP expõe seis ferramentas. Somente a `sql_exec` recebe o parâmetro extra `confirm`, porque é a única sujeita ao gate de aprovação.
 
-[Explicação das estatísticas de download](https://github.com/STARDUSTLC666/dsh-suite/blob/npm-downloads/README.md)
+## 2. Variáveis de ambiente
 
-Seja bem-vindo: se encontrar problemas ou tiver sugestões de melhoria, envie [issues](https://github.com/efcunha/dsh-suite/issues) e [PRs](https://github.com/efcunha/dsh-suite/pulls).
+| Variável | Efeito |
+| :--- | :--- |
+| `MCODESUITE_SQL_CONFIG` | Caminho do arquivo JSON de configuração; tem precedência sobre o caminho padrão |
+| `MCODESUITE_HOME` | Pasta da configuração; o arquivo continua sendo `<MCODESUITE_HOME>/sql.json` (padrão: `~/.mcode-suite`) |
+| `MCODESUITE_SQL_PASSWORD_<NOME>` | Senha da conexão <NOME> em maiúsculas, com tudo que não for letra ou número virado em `_` |
 
-## Recursos
+## 3. Campos de configuração
 
-- Painel visual nativo de configuração com aplicação imediata (**Configurações → Banco de dados** / **Configurações → Plugins integrados → Banco de dados** / **Plugins → Banco de dados**), com gerenciamento de múltiplas conexões, `url` de conexão, 6 modos de TLS/`ssl` para bancos em nuvem, teste de conectividade em um clique e mascaramento de senha.
-- Inspeção de esquema em lote (campos, valores padrão, valores de enumeração do PostgreSQL, comentários, índices e chaves estrangeiras de uma tabela ou de até 20 tabelas em paralelo) e estatísticas de volume das tabelas do banco.
-- Consultas somente leitura no nível do motor, com limites de linhas e de tempo limite (SQLite `PRAGMA query_only`, transações somente leitura independentes no MySQL / PostgreSQL), mascaramento de colunas sensíveis com `redactColumns` (`[REDACTED]`) e saída Markdown / CSV / JSON.
-- Bloqueio rígido de escrita com `readOnly` global e por conexão, além de porta de aprovação para operações de escrita de alto risco confirmada pelo host e autoverificação de conexão.
+### 3.1 Globais
 
-## Instalação no DSH
+| Campo | Tipo | Padrão | Válido | Efeito |
+| :--- | :--- | :--- | :--- | :--- |
+| `connections` | array de objetos | uma conexão SQLite em memória (`default`, `:memory:`) | cada item precisa de `name` e `engine` | Define as conexões do plugin |
+| `maxRows` | inteiro | `1000` | > 0; limitado a 10000 | Limite de linhas de toda consulta somente leitura |
+| `queryTimeoutMs` | número | `60000` | > 0; ajustado para 5000–600000 | Tempo limite de cada `sql_query` |
+| `execTimeoutMs` | número | `120000` | > 0; ajustado para 5000–600000 | Tempo limite de cada `sql_exec` |
+| `readOnly` | booleano | `false` | true/false | `true` desabilita o `sql_exec` em todas as conexões |
+| `writeApproval` | booleano | `true` | true/false | `false` desliga a aprovação de escrita |
+| `redactColumns` | booleano ou array de strings | `false` | true/false ou array não vazio | Mascaramento de colunas sensíveis |
 
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
+### 3.2 Conexão
 
-**Perfil desktop:**
+| Campo | Tipo | Padrão | Válido | Efeito |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | string | — | não vazio, único sem diferenciar caixa | Identifica a conexão nas ferramentas |
+| `engine` | string | — | `sqlite`, `mysql`, `postgres` | Motor do banco |
+| `url` | string | — | `postgres://`, `postgresql://`, `mysql://`, `sqlite:`, `file:` | URI de conexão; aceita `?sslmode=` e `?ssl=` |
+| `host` | string | `localhost` | — | Servidor (MySQL/PostgreSQL) |
+| `port` | número | `5432` / `3306` | inteiro de 1 a 65535 | Porta (MySQL/PostgreSQL) |
+| `user` | string | `` | — | Usuário (MySQL/PostgreSQL) |
+| `password` | string | `` | — | Senha; prefira a variável de ambiente |
+| `database` | string | — | não vazio, obrigatório em MySQL/PostgreSQL | Banco de dados |
+| `file` | string | `:memory:` | caminho existente ou `:memory:` | Arquivo do SQLite |
+| `readOnly` | booleano | `false` | true/false | Bloqueia o `sql_exec` só nesta conexão |
+| `ssl` | boolean, string ou objeto | — | `true`/`false`, `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`, `{ rejectUnauthorized, ca }` | TLS (MySQL/PostgreSQL) |
 
-```bash
-dsh plugin --profile desktop add dsh-sql
+Precedência de valores quando o mesmo campo aparece em dois lugares: campo explícito > `url`. A senha é a exceção: `password` > senha da `url` > variável de ambiente.
+
+### 3.3 Exemplos
+
+Ambiente CloudPilot:
+
+```json
+{
+  "connections": [
+    {
+      "name": "cloudpilot",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 15432,
+      "user": "cloudpilot",
+      "database": "cloudpilot",
+      "readOnly": true
+    }
+  ],
+  "maxRows": 1000,
+  "readOnly": true,
+  "writeApproval": true
+}
 ```
 
-**Perfil web:**
+Exemplo genérico:
 
-```bash
-dsh plugin --profile web add dsh-sql
+```json
+{
+  "connections": [
+    { "name": "local", "engine": "sqlite", "file": "C:/data/app.db" },
+    {
+      "name": "prod",
+      "engine": "postgres",
+      "host": "db.internal",
+      "port": 5432,
+      "user": "readonly",
+      "database": "app",
+      "readOnly": true,
+      "ssl": "require"
+    },
+    { "name": "legacy", "engine": "mysql", "url": "mysql://root@127.0.0.1:3306/legacy" }
+  ],
+  "maxRows": 1000,
+  "queryTimeoutMs": 60000,
+  "execTimeoutMs": 120000,
+  "readOnly": false,
+  "writeApproval": true,
+  "redactColumns": false
+}
 ```
 
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
+## 4. Ferramentas
 
-Requisito do host: DSH `>=0.2.2-rc.3`.
+### 4.1 Quadro-resumo
 
-### Versão do npm × versão deste repositório
+| Ferramenta | Confirmação | Tempo limite | Entrada principal |
+| :--- | :--- | :--- | :--- |
+| `sql_list` | não | 30 s | — |
+| `sql_health` | não | 30 s | — |
+| `sql_schema` | não | 30 s | `table` / `tables` / `schema` / `pattern` |
+| `sql_stats` | não | 30 s | `connection` |
+| `sql_query` | não | `queryTimeoutMs` | `sql` |
+| `sql_exec` | **sim** (`confirm`) | `execTimeoutMs` | `sql` |
 
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-sql version` e compare com a `version` do `package.json` deste pacote.
-Para rodar exatamente o código daqui, instale a pasta local por `link:`, que cria um link simbólico para a
-pasta e carrega o código de lá, sem recompilar e sem publicar:
+### 4.2 `sql_list`
 
-```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/sql
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/sql
+Lista as conexões configuradas e testa a conectividade em paralelo, com `SELECT 1`. Por conexão devolve: nome, motor, destino (`file` ou `host:port/database`), `readOnly`, `ssl` e o resultado do teste (`ok` ou `error`). Sem configuração, devolve também `implicitMemoryDefault: true`.
+
+Sem parâmetros.
+
+```json
+{ "name": "sql_list", "arguments": {} }
 ```
 
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+### 4.3 `sql_health`
 
-## Comece a usar
+Autoteste: testa cada conexão em paralelo e resume a política em vigor — `readOnly`, `writeApproval` (com `writeApprovalDetail`), `maxRows`, `queryTimeoutMs`, `execTimeoutMs`, `redactColumns` e `redactPatternCount`. Os erros trazem uma orientação de próximo passo.
 
-1. Abra **DSH «Configurações → Banco de dados»** (ou **Configurações → Plugins integrados → Banco de dados** / **Plugins → Banco de dados**, para abrir o painel visual de configuração), adicione suas conexões SQLite, MySQL ou PostgreSQL (com campos individuais ou colando `url` e a configuração `ssl`), teste a conectividade em um clique e salve (aplica imediatamente ao salvar); ative `readOnly` global ou por conexão e o mascaramento de colunas sensíveis com `redactColumns` conforme a necessidade.
-2. Peça primeiro ao assistente para ler o esquema das tabelas e depois use consultas somente leitura para conferir alguns registros.
-3. Defina com clareza as condições da consulta e o limite de resultados, e confira as colunas retornadas, o estado de mascaramento, a contagem de linhas e se houve truncamento.
-4. Só habilite a permissão de escrita quando for realmente necessário: confira a instrução SQL, os parâmetros vinculados e a conexão de destino antes de confirmar; ao terminar, consulte de novo para validar.
+Sem parâmetros.
 
-## Dependências e configuração
+```json
+{ "name": "sql_health", "arguments": {} }
+```
 
-O SQLite precisa de um arquivo de banco acessível; MySQL / PostgreSQL precisam do serviço correspondente e das informações de login (a senha pode ser armazenada de forma mascarada no painel visual de configuração ou fornecida pela variável de ambiente `DSH_SQL_PASSWORD_<NOME_DA_CONEXAO_EM_MAIUSCULO>`).
+### 4.4 `sql_schema`
 
-Para a configuração detalhada (incluindo `url`, `ssl`, `readOnly` por conexão e `redactColumns`), os parâmetros das ferramentas e a solução de problemas, veja o [guia de uso](USAGE.md). Para desenvolver a partir do código-fonte de forma independente, siga o requisito de Node indicado no [package.json](../package.json).
+| Parâmetro | Tipo | Opcional | Descrição |
+| :--- | :--- | :--- | :--- |
+| `table` | string | sim | Uma tabela; aceita `schema.table`; sem ele, lista as tabelas |
+| `tables` | array de strings | sim | Até 20 tabelas em paralelo; `table` tem prioridade |
+| `connection` | string | sim | Nome da conexão; padrão: a primeira configurada |
+| `schema` | string | sim | Filtra a lista por esquema (PostgreSQL) |
+| `pattern` | string | sim | Filtro por nome: substring sem diferenciar caixa ou curinga `*` |
 
-## Documentação
+Com `table`: colunas (nome, tipo, nulo/não nulo, chave primária, valor padrão, valores de `enum` do PostgreSQL e comentário), índices e chaves estrangeiras.
 
-- [Visão geral](../README.md)
-- [Uso e solução de problemas](USAGE.md)
-- [Histórico de alterações](../CHANGELOG.md)
-- [Escopo e histórico de validação](VALIDATION.md)
-- [Relatar problemas e sugerir recursos](https://github.com/efcunha/dsh-suite/issues)
+```json
+{ "name": "sql_schema", "arguments": { "connection": "cloudpilot", "table": "public.orders" } }
+```
 
-## Atualização do plugin
+```json
+{
+  "name": "sql_schema",
+  "arguments": { "connection": "cloudpilot", "tables": ["orders", "users", "subscriptions"] }
+}
+```
 
-Requer DSH 0.2.2-rc.3 ou mais recente. Os controles de atualização ficam no fim do conteúdo do painel visual de configuração e no rodapé da página nativa de detalhes do plugin. Verificações, histórico de versões e preferências são expandidos no próprio local, sem criar uma página de atualização ou um menu de configurações separado. A verificação automática vem ativada por padrão; **a instalação automática vem desativada por padrão** e só instala uma versão estável compatível após autorização explícita, quando o sistema está ocioso e sem alterações não salvas (por padrão, cobre atualizações compatíveis de versão menor e de correção, podendo ser restrita a apenas correções). As opções são salvas por plugin, com controles para desativar, adiar ou ignorar avisos; nada força a reinicialização do DSH, a atualização do próprio DSH ou a substituição de instalações locais a partir do código-fonte. Os componentes do Suite são explicados e operados como pacote completo no rodapé da mesma página.
+### 4.5 `sql_stats`
 
-Usuários de versões antigas precisam fazer uma atualização manual no gerenciador oficial de plugins antes de obter este controle. Publicar no npm não substitui a versão já instalada pelo usuário.
+| Parâmetro | Tipo | Opcional | Descrição |
+| :--- | :--- | :--- | :--- |
+| `connection` | string | sim | Nome da conexão; padrão: a primeira configurada |
+
+Devolve, por tabela, o nome, a contagem de linhas (marcada como aproximada quando o banco só permite estimar) e o espaço ocupado, além do volume total do banco.
+
+```json
+{ "name": "sql_stats", "arguments": { "connection": "cloudpilot" } }
+```
+
+### 4.6 `sql_query`
+
+| Parâmetro | Tipo | Opcional | Descrição |
+| :--- | :--- | :--- | :--- |
+| `sql` | string | **não** | Instrução SQL somente leitura, única |
+| `connection` | string | sim | Nome da conexão; padrão: a primeira configurada |
+| `limit` | inteiro | sim | Máximo de linhas desta consulta (>= 1; nunca acima de `maxRows`) |
+| `params` | array | sim | Valores de vínculo: `?` no SQLite/MySQL, `$1`/`$2` no PostgreSQL |
+| `format` | string | sim | `table` (padrão), `markdown`, `csv` ou `json` |
+
+Instruções aceitas: `SELECT`, `WITH`, `PRAGMA`, `SHOW`, `DESCRIBE`, `EXPLAIN`.
+
+Resposta: `columns`, `rows`, `rowCount`, `truncated`, `maxRows`, `durationMs`, `redactedColumns`, `format` e, nos formatos não tabuais, `formatted`.
+
+```json
+{
+  "name": "sql_query",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "SELECT id, status, total FROM orders WHERE status = $1 ORDER BY created_at DESC",
+    "params": ["paid"],
+    "limit": 200,
+    "format": "markdown"
+  }
+}
+```
+
+### 4.7 `sql_exec`
+
+| Parâmetro | Tipo | Opcional | Descrição |
+| :--- | :--- | :--- | :--- |
+| `sql` | string | **não** | Instrução de escrita ou DDL; aceita script de várias instruções |
+| `connection` | string | sim | Nome da conexão; padrão: a primeira configurada |
+| `params` | array | sim | Valores de vínculo da instrução parametrizada |
+| `confirm` | boolean | sim | `true` executa; sem ele, o plugin devolve o cartão de aprovação |
+
+Aceita `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP` e afins. Resposta: `changes` (linhas afetadas), `connection`, `readOnly` e `durationMs`.
+
+Primeira chamada — **não executa**, devolve o cartão de aprovação:
+
+```json
+{
+  "name": "sql_exec",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "UPDATE orders SET status = $1 WHERE id = $2",
+    "params": ["paid", 42]
+  }
+}
+```
+
+Depois da confirmação do usuário, a mesma chamada com `confirm`:
+
+```json
+{
+  "name": "sql_exec",
+  "arguments": {
+    "connection": "cloudpilot",
+    "sql": "UPDATE orders SET status = $1 WHERE id = $2",
+    "params": ["paid", 42],
+    "confirm": true
+  }
+}
+```
+
+## 5. Limites e padrões
+
+| Item | Valor |
+| :--- | :--- |
+| Limite de linhas padrão | 1000 |
+| Limite de linhas máximo | 10000 |
+| `limit` por consulta | >= 1 e nunca acima de `maxRows` |
+| Tempo limite padrão de consulta | 60 s (5000–600000 ms) |
+| Tempo limite padrão de escrita | 120 s (5000–600000 ms) |
+| Porta padrão PostgreSQL / MySQL | 5432 / 3306 |
+| Host padrão | `localhost` |
+| Banco SQLite padrão | `:memory:` |
+| Formatos de saída | `table`, `markdown`, `csv`, `json` |
+| Marcador de coluna mascarada | `[REDACTED]` (`NULL` é preservado) |
+| Marcadores de risco no cartão | `DROP`, `TRUNCATE`, `DELETE`/`UPDATE` sem `WHERE` |
+
+## 6. Mecânicas de segurança e execução
+
+- **Validação léxica por motor**: o `sql_query` recusa múltiplas instruções, `CTE` que modifica dados, `SELECT INTO`, `FOR UPDATE`/`FOR SHARE` e `PRAGMA` fora da lista permitida.
+- **Somente leitura no motor**: o SQLite aplica `PRAGMA query_only = ON` em cada consulta; MySQL e PostgreSQL executam cada leitura em uma transação `READ ONLY` independente, com rollback em seguida. No PostgreSQL, consultas limitadas e sem parâmetros usam `NO SCROLL CURSOR` e devolvem a conexão ao pool com segurança.
+- **Tempo limite e cancelamento**: o `queryTimeoutMs`/`execTimeoutMs` é respeitado e propagado ao servidor (no PostgreSQL, `statement_timeout`; no MySQL, o timeout do driver). Ao abortar, o plugin ainda tenta cancelar a consulta no servidor (`KILL QUERY` / `pg_cancel_backend`) e descarta a conexão dedicada.
+- **SQLite isolado**: a consulta roda em um processo separado, então uma consulta longa não bloqueia o agente; em caso de tempo limite ou cancelamento, o processo do banco é encerrado.
+- **Mascaramento**: `redactColumns: true` ativa 12 regras internas (substring sem diferenciar caixa). Um array define padrões próprios: substring ou expressão regular `/padrão/` ou `/padrão/flags`, com as flags `i` e `u`. As células não nulas que casam viram `[REDACTED]` antes da renderização, em todos os formatos.
+- **Aprovação de escrita**: o `sql_exec` passa pelo gate; o cartão mostra a conexão de destino, os parâmetros vinculados (`$1=...` no PostgreSQL, `[1]=...` no SQLite/MySQL), as instruções separadas por tipo e os avisos de risco. O parâmetro `confirm` só existe na `sql_exec`.
+- **Trava de escrita**: `readOnly: true` global ou por conexão recusa o `sql_exec` na hora, sem passar pelo gate.
+- **Segredos fora do código**: a configuração vive no arquivo do usuário e a senha na variável de ambiente; o cartão de aprovação e a listagem de conexões nunca exibem a senha.
+
+## 7. Catálogo de erros
+
+| Erro | Causa | Ação |
+| :--- | :--- | :--- |
+| `Não há nenhuma conexão de banco de dados chamada ...` | Nome de conexão inexistente | Rode `sql_list` e use o nome correto |
+| `A configuração global atual tem readOnly=true e o sql_exec está desabilitado.` | `readOnly: true` global | Ajuste o arquivo e reinicie o servidor |
+| `A conexão ... tem bloqueio de escrita por conexão (readOnly=true) ...` | `readOnly: true` na conexão | Ajuste a conexão e reinicie o servidor |
+| `Falha de autenticação: confira user e password ...` | Credenciais inválidas | Confira `user` e `MCODESUITE_SQL_PASSWORD_<NOME>` |
+| `ECONNREFUSED` / `ETIMEDOUT` | Banco parado, porta errada ou túnel SSH fechado | Confira host/porta; no CloudPilot, rode o script do túnel |
+| `Unknown database` / `database "…" does not exist` | `database` errado | Confira o campo `database` |
+| `SQLITE_CANTOPEN` | Arquivo do SQLite ausente ou sem permissão | Confira caminho e permissões |
+| `no such table` / `relation "…" does not exist` | Nome ou esquema incompatível | Rode `sql_schema` sem `table` para ver os nomes reais |
+| `O parâmetro params deve ser um array ...` | `params` fora do formato | Envie um array na ordem dos marcadores |
+| `maxRows deve ser um inteiro maior que 0.` | `maxRows` inválido | Use um inteiro positivo |
+| `Configuração ssl inválida na conexão ...` | `ssl` fora dos modos aceitos | Use um modo da lista ou `{ rejectUnauthorized, ca }` |
+
+## 8. Sequência recomendada
+
+`sql_health` → `sql_list` → `sql_schema` → `sql_query` → (`sql_exec` com confirmação, quando necessário).
+
+## 9. Documentação relacionada
+
+- [Visão geral](../README.md) · [Guia de uso](USAGE.md) · [Skill do plugin](../plugin/skills/sql/SKILL.md) · [Notas de versão](../CHANGELOG.md)
+- Suíte: `D:\Projetos\mcode-suite\README.md`
 
 ## License
 

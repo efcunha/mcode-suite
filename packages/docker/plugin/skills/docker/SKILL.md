@@ -3,9 +3,9 @@ name: docker
 description: Use quando a tarefa envolver containers Docker ou Podman - listar containers e imagens, ler logs, inspecionar um container, executar um comando dentro dele ou gerenciar o ciclo de vida (start/stop/restart/rm). Tambem quando o usuario falar em "container", "docker ps", "docker logs" ou "podman".
 ---
 
-# Docker (portado do dsh-docker)
+# Docker
 
-Sete ferramentas de container, com as mesmas garantias do plugin do DSH Harness:
+Sete ferramentas de container, com as garantias de operacao:
 argumentos sem shell (argv em array), validacao de nome de container, timeout por
 operacao e porta de aprovacao nas operacoes que mexem no estado.
 
@@ -36,6 +36,11 @@ gate do host. Quando a chamada voltar com "CONFIRMACAO NECESSARIA":
 1. mostre ao usuario o motivo devolvido (container, comando ou acao) e **pergunte**;
 2. so depois da resposta afirmativa, chame a mesma ferramenta com `confirm: true`;
 3. se o usuario recusar, nao repita a chamada.
+
+O gate so existe com `execApproval` e `manageApproval` ligados (padrao). Se a configuracao
+os desligar, o plugin nao pergunta - e as politicas do host continuam valendo. No ambiente
+CloudPilot, o runtime de containers fica no VPS: o comando vai por SSH para
+`admin@86.48.21.112` e roda `podman` via `sudo -n stackctl shell --`.
 
 ## Boas praticas
 

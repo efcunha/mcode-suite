@@ -2,7 +2,7 @@
  * Análise de configuração do dsh-code-security: limites de varredura, limiar
  * do gate e diretório de estado.
  *
- * @module dsh-code-security/config
+ * @module mcode-code-security/config
  */
 
 import path from 'node:path'

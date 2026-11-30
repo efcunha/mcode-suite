@@ -13,7 +13,7 @@
  * A transferência é inteiramente em texto (JSON), sem canal binário e sem
  * precisar descompactar tar localmente.
  *
- * @module dsh-code-security/remote
+ * @module mcode-code-security/remote
  */
 import fs from 'node:fs'
 import os from 'node:os'

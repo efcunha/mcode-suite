@@ -1,7 +1,7 @@
 /**
  * Superfície única das operações Redis: a união de todas as famílias de tipo de dado.
  *
- * @module dsh-redis/operations
+ * @module mcode-redis/operations
  */
 import { hashOps } from './hash.js'
 import { keyOps } from './key.js'

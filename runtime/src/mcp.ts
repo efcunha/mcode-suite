@@ -7,6 +7,7 @@
  *
  * @module mcode-suite/runtime/mcp
  */
+import { fileURLToPath } from 'node:url'
 import type { ContentBlock } from './types.js'
 
 export interface McpTool {
@@ -26,11 +27,13 @@ export interface McpServerOptions {
   version: string
   listTools(): McpTool[]
   callTool(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<McpToolResult>
+  /** Chamado quando o cliente expoe as raizes do workspace (roots/list). */
+  onRoots?(roots: string[]): void
   /** Chamado quando o processo MCP e encerrado. */
   onShutdown?(): void | Promise<void>
 }
 
-const PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18'])
+const PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'])
 const DEFAULT_PROTOCOL_VERSION = '2024-11-05'
 
 /** Converte os blocos de conteudo do DSH em blocos de texto do MCP. */
@@ -54,9 +57,31 @@ export function startMcpServer(options: McpServerOptions): void {
     write({ jsonrpc: '2.0', id, error: { code, message } })
   }
 
+  // Id interno usado na request roots/list; a resposta volta para o mesmo servidor.
+  const ROOTS_REQUEST_ID = 990001
+  let rootsRequested = false
+
   const handle = async (message: any): Promise<void> => {
     const id = message?.id
     const method = typeof message?.method === 'string' ? message.method : ''
+
+    // Resposta do cliente a roots/list: sao as raizes do workspace da sessao.
+    if (id === ROOTS_REQUEST_ID) {
+      const roots = Array.isArray(message?.result?.roots) ? message.result.roots : []
+      const paths: string[] = []
+      for (const root of roots) {
+        const uri = typeof root?.uri === 'string' ? root.uri : ''
+        if (!uri.startsWith('file://')) continue
+        try {
+          paths.push(fileURLToPath(uri))
+        } catch {
+          /* uri fora do padrao */
+        }
+      }
+      if (paths.length > 0) options.onRoots?.(paths)
+      return
+    }
+
     if (id === undefined || id === null) return // notificacao: sem resposta
     switch (method) {
       case 'initialize': {
@@ -66,6 +91,13 @@ export function startMcpServer(options: McpServerOptions): void {
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: options.name, version: options.version },
         })
+        // O cliente expoe raizes de workspace: pedem-as para saber onde a sessao
+        // esta aberta (os plugins que operam em arquivos dependem disso).
+        const clientRoots = message?.params?.capabilities?.roots
+        if (clientRoots !== undefined && clientRoots !== null && !rootsRequested) {
+          rootsRequested = true
+          write({ jsonrpc: '2.0', id: ROOTS_REQUEST_ID, method: 'roots/list', params: {} })
+        }
         return
       }
       case 'ping':

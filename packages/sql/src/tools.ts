@@ -1,7 +1,7 @@
 /**
  * Seis ferramentas de banco de dados voltadas ao modelo: sql_list / sql_query / sql_exec / sql_schema / sql_stats / sql_health.
  *
- * @module dsh-sql/tools
+ * @module mcode-sql/tools
  */
 import { performance } from 'node:perf_hooks'
 import { createAdapter, type DatabaseAdapter, type ExecOptions, type QueryOptions } from './adapters.js'

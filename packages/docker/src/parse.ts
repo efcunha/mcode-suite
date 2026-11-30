@@ -5,7 +5,7 @@
  *   - Docker: `--format json` imprime um JSON por linha (JSON Lines).
  *   - Podman: `--format json` imprime um array JSON (um único objeto também é JSON válido).
  *
- * @module dsh-docker/parse
+ * @module mcode-docker/parse
  */
 
 /** Resumo do contêiner. */

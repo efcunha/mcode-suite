@@ -10,7 +10,7 @@
  * Sem isso, uma conexão adicionada pelo painel ficaria sem pool aquecido e sem watchdog — o
  * lock dela nunca seria renovado.
  *
- * @module dsh-redis/registry
+ * @module mcode-redis/registry
  */
 import { createHash } from 'node:crypto'
 import type { ResolvedRedisConfig, ResolvedRedisConnection } from './config.js'

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "mcode-redis",
-  "displayName": "DSH redis",
+  "displayName": "Redis",
   "version": "0.1.0",
-  "description": "Cache e datastore Redis para o MiniMax Code: treze ferramentas de leitura, escrita e lock distribuído, com pool de conexões limitado, codec de valores e aprovação de escrita.",
+  "description": "Cache e datastore Redis: treze ferramentas de leitura, escrita e lock distribuído, com pool de conexões limitado, codec de valores e aprovação de escrita.",
   "author": "Edson Fernandes Cunha",
   "icon": "icon.webp",
   "category": "Code",

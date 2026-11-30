@@ -10,7 +10,7 @@ import { loadState } from './state.js'
 import { splitByBaseline } from './state.js'
 import { redactText } from './privacy.js'
 
-export const SECURITY_WORKBENCH_ROUTE = '/api/dsh-code-security/workbench'
+export const SECURITY_WORKBENCH_ROUTE = '/api/mcode-code-security/workbench'
 type Workspace = { id: string; root: string; label: string; sessionId?: string; autoCheck: boolean }
 type Settings = { engines: SourceEngine[]; enginePaths: Record<string, string>; osvDatabaseDir?: string }
 type Catalog = { version: 1; workspaces: Workspace[]; settings: Settings }

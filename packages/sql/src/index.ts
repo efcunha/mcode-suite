@@ -136,7 +136,7 @@ export function apply(ctx: SqlPluginContext, config?: SqlConfig | null): void {
           if (typeof sCtx.effect === 'function') {
             sCtx.effect(() => () => {
               if (injectedSettingsProvider === provider) injectedSettingsProvider = undefined
-            }, 'dsh-sql: settings provider')
+            }, 'sql: settings provider')
           }
         }
         if (typeof provider?.configure === 'function') {
@@ -144,7 +144,7 @@ export function apply(ctx: SqlPluginContext, config?: SqlConfig | null): void {
             sCtx.effect(() => {
               const off = provider.configure!({ auto: false }, ctx.fiber)
               return typeof off === 'function' ? off : undefined
-            }, 'dsh-sql: settings.configure')
+            }, 'sql: settings.configure')
           } else {
             const off = provider.configure({ auto: false }, ctx.fiber)
             if (typeof off === 'function') disposers.push(off as () => void)

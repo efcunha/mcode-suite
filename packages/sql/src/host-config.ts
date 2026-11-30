@@ -14,7 +14,7 @@
  *      de conexões alterado, sem reiniciar o DSH;
  *   3. Não introduzir nenhuma dependência npm extra no package.json: o build offline é 100% autocontido.
  *
- * @module dsh-sql/host-config
+ * @module mcode-sql/host-config
  */
 import type { SqlConfig, SqlConnectionConfig, SqlSslOption } from './config.js'
 

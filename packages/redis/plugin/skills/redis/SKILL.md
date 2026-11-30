@@ -3,9 +3,9 @@ name: redis
 description: Use quando a tarefa envolver Redis - listar conexoes configuradas, ler ou gravar chaves, inspecionar TTL/tipo/hash, fazer varredura de chaves, contar com INCRBY, apagar chaves ou adquirir e liberar um lock distribuido. Tambem quando o usuario falar em "Redis", "cache", "chave", "TTL" ou "lock distribuido".
 ---
 
-# Redis (portado do dsh-redis)
+# Redis
 
-Treze ferramentas de Redis com as mesmas garantias do plugin do DSH Harness: pool de conexoes
+Treze ferramentas de Redis: pool de conexoes
 limitado, codec de valores por conexao, tres camadas de protecao de escrita (somente leitura
 global e por conexao, aprovacao de escrita e bloqueio das ferramentas destrutivas) e lock
 distribuido com renovacao automatica.
@@ -108,10 +108,13 @@ Exemplo:
 
 A senha nao entra no arquivo: use a variavel de ambiente
 `MCODESUITE_REDIS_PASSWORD_<NOME DA CONEXAO EM MAIUSCULAS>` (para a conexao `cache`,
-`MCODESUITE_REDIS_PASSWORD_CACHE`). A variavel legada do DSH Harness
-(`DSH_REDIS_PASSWORD_<NOME>`) continua funcionando como fallback. O plugin fala Redis puro
+`MCODESUITE_REDIS_PASSWORD_CACHE`). O plugin fala Redis puro
 (TCP): para um Redis que so existe na rede privada de outra maquina, abra um tunel SSH e aponte
 a conexao para a porta local.
+
+No ambiente CloudPilot, o tunel do Redis ja existe: e aberto por
+`D:\Projetos\Login-Cloud-Services.ps1` e escuta em `127.0.0.1:16379`, encaminhando para o
+container `redis` no VPS. A conexao `cloudpilot` da configuracao usa essa porta.
 
 ## Quando a configuracao falta
 

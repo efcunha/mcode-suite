@@ -5,7 +5,7 @@
  * de renovação faz o mesmo antes de estender o TTL. Assim, um dono nunca apaga nem estende um lock
  * que já foi adquirido por outra pessoa.
  *
- * @module dsh-redis/lock/scripts
+ * @module mcode-redis/lock/scripts
  */
 
 /** KEYS[1] = chave do lock, ARGV[1] = token. Devolve 1 em caso de sucesso, 0 caso contrário. */

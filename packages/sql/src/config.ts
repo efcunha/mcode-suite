@@ -2,7 +2,7 @@
  * Resolução de configuração do dsh-sql: definição de múltiplas conexões, limite de linhas,
  * modo somente leitura, política de aprovação de escrita e mascaramento de colunas sensíveis.
  *
- * @module dsh-sql/config
+ * @module mcode-sql/config
  */
 
 /** Opções de TLS/SSL da conexão de banco de dados. */

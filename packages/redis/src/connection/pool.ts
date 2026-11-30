@@ -6,7 +6,7 @@
  * PING de saúde nas conexões ociosas e descarta o excedente que passou do tempo ocioso, para que o
  * número de clientes conectados no Redis não Cresça indefinidamente em um processo de longa duração.
  *
- * @module dsh-redis/connection/pool
+ * @module mcode-redis/connection/pool
  */
 import type { RedisPoolConfig } from '../config.js'
 import { RedisPluginError, type ConnKind, type PoolStats } from '../types.js'

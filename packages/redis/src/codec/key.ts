@@ -2,7 +2,7 @@
  * Serializador de chaves: aplica o prefixo de namespace da conexão a todas as chaves de saída e o
  * remove das chaves devolvidas pelo Redis.
  *
- * @module dsh-redis/codec/key
+ * @module mcode-redis/codec/key
  */
 
 /** Serializador de chaves de saída e de entrada. */

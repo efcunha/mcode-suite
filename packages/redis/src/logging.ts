@@ -6,7 +6,7 @@
  * o que esconde as mensagens que importam. Aqui, mensagens repetidas do mesmo tipo são
  * reported uma vez por janela de tempo.
  *
- * @module dsh-redis/logging
+ * @module mcode-redis/logging
  */
 
 /** Logger com a mesma forma do logger do pool e da rotina de renovação. */

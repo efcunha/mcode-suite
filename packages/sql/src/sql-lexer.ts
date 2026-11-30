@@ -6,7 +6,7 @@
  * conforme as regras léxicas reais dos engines SQLite / MySQL / PostgreSQL, evitando que
  * concatenação de comentários ou escapes de aspas desalinhados escondam instruções seguintes.
  *
- * @module dsh-sql/sql-lexer
+ * @module mcode-sql/sql-lexer
  */
 
 /** Os três engines que a validação léxica precisa distinguir. */

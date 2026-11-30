@@ -39,6 +39,19 @@ function defaultStateDir(): string {
 const hasStateDir = typeof config.stateDir === 'string' && config.stateDir.trim() !== ''
 const pluginConfig = hasStateDir ? config : { ...config, stateDir: defaultStateDir() }
 
+/**
+ * Raiz autorizada da varredura.
+ *
+ * O cliente MCP do MiniMax Code expoe apenas a pasta do usuario como raiz, e
+ * essa pasta guarda credenciais (.ssh, .aws). Por isso o plugin aceita uma
+ * raiz explicita na configuracao: e' a escolha do usuario sobre o que pode
+ * ser varrido. Sem ela, vale a raiz do cliente.
+ */
+const workspaceRoot = typeof (config as { workspaceRoot?: unknown }).workspaceRoot === 'string'
+  && (config as { workspaceRoot: string }).workspaceRoot.trim() !== ''
+  ? (config as { workspaceRoot: string }).workspaceRoot.trim()
+  : undefined
+
 startPlugin({
   name: 'mcode-code-security',
   version: readPackageVersion(),
@@ -49,6 +62,7 @@ startPlugin({
   // de workspaces em ~/.dsh/plugins/dsh-code-security (estado do DSH que nao
   // pertence ao MiniMax Code).
   inject: 'absent',
+  workspace: workspaceRoot,
   // O gate do DSH pede confirmacao do usuario nestas tres ferramentas.
   gatedTools: ['secure_policy_set', 'secure_baseline', 'secure_export'],
 })

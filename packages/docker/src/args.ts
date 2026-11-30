@@ -1,7 +1,7 @@
 /**
  * Construtor de argv para a docker CLI: funções puras, array de argv, sem shell.
  *
- * @module dsh-docker/args
+ * @module mcode-docker/args
  */
 
 /** Lista contêineres (formato JSON, todos ou filtrados por nome). */

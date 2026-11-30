@@ -4,220 +4,192 @@
 
 > **Inspecione o esquema antes de responder, com consultas somente leitura limitadas e escritas aprovadas uma a uma.**
 
-Plugin de banco de dados para o DeepSeek Harness (`>=0.2.2-rc.3`) com suporte a SQLite, MySQL e PostgreSQL, painel visual de configurações que se aplica na hora, teste de conectividade em um clique, proteção somente leitura no nível do motor, mascaramento de colunas sensíveis e aprovação explícita de escritas.
+Plugin de banco de dados para o **MiniMax Code**, com suporte a SQLite, MySQL e PostgreSQL. Ele expõe seis ferramentas MCP — `sql_list`, `sql_health`, `sql_schema`, `sql_stats`, `sql_query` e `sql_exec` — para listar conexões, inspecionar o esquema, consultar dados com limite de linhas e executar gravações com aprovação explícita do usuário.
 
-[![npm](https://img.shields.io/npm/v/dsh-sql)](https://www.npmjs.com/package/dsh-sql) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-sql-downloads.svg)](https://www.npmjs.com/package/dsh-sql) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-sql-total-downloads.svg)](https://www.npmjs.com/package/dsh-sql)
-
-**[Recursos](#recursos) · [Instalação no DSH](#instalação-no-dsh) · [Comece em 3 passos](#comece-em-3-passos) · [Redis](#plugin-redis-da-suíte) · [Guia completo](https://github.com/efcunha/dsh-suite/blob/main/packages/sql/docs/USAGE.md)**
-
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/sql/docs/assets/intro/workflow-ptbr-mobile-dark.svg">
-  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/sql/docs/assets/intro/workflow-ptbr-mobile-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/sql/docs/assets/intro/workflow-ptbr-dark.svg">
-  <img src="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/sql/docs/assets/intro/workflow-ptbr-light.svg" alt="Veja o esquema antes de responder com consultas. · fluxo ilustrado" width="100%">
-</picture>
+**[Recursos](#recursos) · [Ferramentas](#ferramentas-do-sql) · [Instalação](#instalação-no-minimax-code) · [Configuração](#configuração) · [Comece em 3 passos](#comece-em-3-passos) · [Guia de uso](docs/USAGE.md) · [Referência](docs/REFERENCE.pt-BR.md)**
 
 ## Recursos
 
 | Módulo | Principais capacidades |
 | :--- | :--- |
-| **Multi-motor e TLS para nuvem** | Gerencie SQLite, MySQL e PostgreSQL por campos de formulário ou URIs `url` (com `?sslmode=` e todos os modos de `ssl`); as senhas ficam mascaradas ou são lidas de `DSH_SQL_PASSWORD_<NOME>` |
-| **Descoberta de esquema em lote** | Liste tabelas e views materializadas do PG por `schema`/`pattern`; inspecione até 20 tabelas em paralelo para ver colunas, valores padrão, `enumValues` do PG, comentários, índices e chaves estrangeiras |
-| **Somente leitura no nível do motor** | O `sql_query` aplica `PRAGMA query_only` no SQLite e transações `READ ONLY` no MySQL/PG (com reúso de cursor e tempos limite no servidor), emitindo Markdown GFM, CSV ou JSON |
-| **Mascaramento e trava de escrita** | Trave a escrita globalmente ou por conexão via `readOnly`, e masque campos sensíveis ao vivo via `redactColumns` (`[REDACTED]`) |
-| **Escrita sob aprovação** | O `sql_exec` aceita scripts parametrizados com várias instruções, exibindo banco de destino, `params` vinculados, texto SQL e avisos de risco (`⚠️`) (`DROP`/`TRUNCATE`/escritas sem filtro) antes de executar |
+| **Multi-motor e TLS para nuvem** | SQLite, MySQL e PostgreSQL por campos avulsos ou por URI `url` (com `?sslmode=` e todos os modos de `ssl`); a senha vem do ambiente, por `MCODESUITE_SQL_PASSWORD_<NOME>` |
+| **Descoberta de esquema em lote** | Liste tabelas por `schema`/`pattern`; inspecione até 20 tabelas em paralelo para ver colunas, valores padrão, índices e chaves estrangeiras |
+| **Somente leitura no nível do motor** | O `sql_query` aplica `PRAGMA query_only` no SQLite e transações `READ ONLY` no MySQL/PostgreSQL, com limite de linhas e tempo limite no servidor |
+| **Mascaramento e trava de escrita** | Trave a escrita globalmente ou por conexão via `readOnly` e masque colunas sensíveis via `redactColumns` (`[REDACTED]`) |
+| **Escrita sob aprovação** | O `sql_exec` mostra destino, parâmetros vinculados e avisos de risco (`⚠️`) antes de executar, e só grava depois da confirmação do usuário |
 
 ## Ferramentas do SQL
 
 | Ferramenta | O que faz | Confirmação |
 | :--- | :--- | :--- |
-| `sql_list` | Lista as conexões, testa cada uma com `SELECT 1` e mostra as etiquetas de somente leitura e SSL | não |
-| `sql_health` | Testa todas as conexões e resume a configuração de segurança em vigor | não |
-| `sql_schema` | Lista tabelas e views por `schema`/`pattern` e inspeciona colunas, índices, chaves estrangeiras e valores de enum | não |
+| `sql_list` | Lista as conexões configuradas, testa cada uma com `SELECT 1` e mostra as etiquetas de somente leitura e SSL | não |
+| `sql_health` | Testa todas as conexões em paralelo e resume a configuração de segurança em vigor | não |
+| `sql_schema` | Lista tabelas por `schema`/`pattern` e inspeciona colunas, valores padrão, índices e chaves estrangeiras | não |
 | `sql_stats` | Mostra a quantidade de tabelas e de linhas e o espaço ocupado por tabela | não |
 | `sql_query` | Consulta somente leitura com `limit`, `params` e `format` (`table` / `markdown` / `csv` / `json`) | não |
 | `sql_exec` | Escrita e DDL, com `params` opcionais ou scripts de várias instruções | **sim** |
 
-## Instalação no DSH
+## Instalação no MiniMax Code
 
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
+O plugin é um **plugin local do MiniMax Code**: um servidor MCP stdio (`mcode-sql`) e a Skill `sql`. Não há publicação em registro — o pacote é gerado pelo build da suíte e copiado para a pasta de plugins do Desktop.
 
-**Perfil desktop:**
+| | Caminho |
+| :--- | :--- |
+| Código-fonte | `D:\Projetos\mcode-suite\packages\sql` |
+| Pacote instalado | `C:\Users\ECUNHA\.minimax\plugins\mcode-sql` |
 
-```bash
-dsh plugin --profile desktop add dsh-sql
-```
+### Instalar a partir do código
 
-**Perfil web:**
-
-```bash
-dsh plugin --profile web add dsh-sql
-```
-
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
-
-Requisito do host: DSH `>=0.2.2-rc.3`.
-
-### Versão do npm × versão deste repositório
-
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-sql version` e compare com a `version` do `package.json` deste pacote.
-Para rodar exatamente o código daqui, instale a pasta local por `link:`, que cria um link simbólico para a
-pasta e carrega o código de lá, sem recompilar e sem publicar:
+Na raiz da suíte (`D:\Projetos\mcode-suite`):
 
 ```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/sql
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/sql
+npm install               # dependências da raiz (só na primeira vez)
+npm run build             # empacota plugins/<pacote>/ (manifesto + server.mjs)
+npm run install:plugins   # copia para C:\Users\ECUNHA\.minimax\plugins
 ```
 
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+`npm run install:plugins` executa `scripts/install-plugins.ps1`: reconstrói `C:\Users\ECUNHA\.minimax\plugins\mcode-sql` a partir de `plugins/mcode-sql`, que é a saída de `npm run build`. O build usa esbuild e gera um `server.mjs` autocontido, sem `node_modules` externo.
 
-<a id="comece-em-3-passos"></a>
+**Para reinstalar depois de mexer no código:** na raiz da suíte, rode `npm run build` e depois `npm run install:plugins`, nessa ordem.
+
+Depois de instalar, **inicie uma nova sessão do MiniMax Code**: os servidores MCP entram no catálogo de ferramentas da sessão seguinte.
+
+### Conferir a instalação
+
+```bash
+node scripts/smoke-mcp.mjs sql         # empacota, sobe o servidor e faz initialize + tools/list
+node scripts/verify-install.mjs sql     # sobe o pacote instalado como o Desktop faz
+node scripts/validate-plugin.mjs sql    # confere o formato MiniMax Plugin V1
+```
+
+## Configuração
+
+A configuração é um arquivo JSON **do usuário, fora do repositório**, lido pelo servidor MCP:
+
+| Origem | Caminho |
+| :--- | :--- |
+| Padrão | `~/.mcode-suite/sql.json` |
+| Caminho explícito | `MCODESUITE_SQL_CONFIG=<caminho do JSON>` |
+| Pasta explícita | `MCODESUITE_HOME=<pasta>` (o arquivo continua sendo `<pasta>/sql.json`) |
+
+O arquivo é lido quando o servidor MCP sobe: **alterar a configuração exige reiniciar o MiniMax Code**.
+
+```json
+{
+  "connections": [
+    {
+      "name": "local",
+      "engine": "sqlite",
+      "file": "C:/dados/app.db"
+    },
+    {
+      "name": "prod",
+      "engine": "postgres",
+      "host": "db.internal",
+      "port": 5432,
+      "user": "readonly",
+      "database": "app",
+      "readOnly": true,
+      "ssl": "require"
+    }
+  ],
+  "maxRows": 1000,
+  "queryTimeoutMs": 60000,
+  "execTimeoutMs": 120000,
+  "readOnly": false,
+  "writeApproval": true,
+  "redactColumns": false
+}
+```
+
+| Campo | Tipo | Padrão | O que faz |
+| :--- | :--- | :--- | :--- |
+| `connections` | array | uma conexão SQLite em memória (`default`) | As conexões do plugin; cada uma tem `name` e `engine` |
+| `maxRows` | inteiro > 0 | `1000` (teto de `10000`) | Limite de linhas de toda consulta somente leitura |
+| `queryTimeoutMs` | número > 0 | `60000` | Tempo limite de cada consulta (5 s a 600 s) |
+| `execTimeoutMs` | número > 0 | `120000` | Tempo limite de cada escrita (5 s a 600 s) |
+| `readOnly` | booleano | `false` | `true` desabilita o `sql_exec` em todo o plugin |
+| `writeApproval` | booleano | `true` | `true` exige aprovação do usuário antes de cada escrita |
+| `redactColumns` | booleano ou array | `false` | `true` mascara colunas sensíveis com `[REDACTED]`; um array define os padrões |
+
+Cada conexão aceita: `name` (obrigatório), `engine` (`sqlite` | `mysql` | `postgres`), `url`, `host`, `port`, `user`, `password`, `database`, `file`, `readOnly` e `ssl`. A lista completa, com o padrão de cada campo, está no [guia de uso](docs/USAGE.md) e na [referência](docs/REFERENCE.pt-BR.md).
+
+### Senha
+
+A senha **não vai para o repositório**. Cada conexão tem sua própria variável de ambiente:
+
+```powershell
+$env:MCODESUITE_SQL_PASSWORD_PROD = '<senha>'
+```
+
+O nome é o da conexão em maiúsculas, com tudo que não for letra ou número virado em `_`: a conexão `prod` usa `MCODESUITE_SQL_PASSWORD_PROD`; a conexão `cloudpilot` usa `MCODESUITE_SQL_PASSWORD_CLOUDPILOT`.
+
+Precedência: campo `password` > senha dentro da `url` > variável de ambiente.
+
+### Exemplo do ambiente CloudPilot
+
+No ambiente CloudPilot o PostgreSQL roda no VPS, dentro de container, e é alcançado por um túnel SSH em `127.0.0.1:15432` aberto por `D:\Projetos\Login-Cloud-Services.ps1`. A conexão fica assim:
+
+```json
+{
+  "connections": [
+    {
+      "name": "cloudpilot",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 15432,
+      "user": "cloudpilot",
+      "database": "cloudpilot",
+      "readOnly": true
+    }
+  ],
+  "maxRows": 1000,
+  "readOnly": true,
+  "writeApproval": true
+}
+```
+
+Se o túnel não estiver de pé, a conexão falha com `ECONNREFUSED`: rode `D:\Projetos\Login-Cloud-Services.ps1` antes de usar as ferramentas. A senha vem de `MCODESUITE_SQL_PASSWORD_CLOUDPILOT`.
+
 ## Comece em 3 passos
 
-1. **Adicione e teste as conexões (aplica na hora)**: abra **DSH → Configurações → Banco de dados** (também acessível por **Configurações → Plugins integrados → Banco de dados** ou **Plugins → Banco de dados (`dsh-sql`)**), cole uma `url` ou preencha os dados de host, execute os testes de conectividade **Testar / Testar rascunho** com um clique e ative `readOnly` ou `redactColumns` conforme a necessidade.
-2. **Explore o esquema primeiro**: peça um teste de saúde e inspecione listas de tabelas, colunas e chaves estrangeiras antes de consultar tabelas reais.
-3. **Consulte com segurança, aprove as escritas**: as consultas de leitura permanecem estritamente limitadas e somente leitura; as escritas exibem cada instrução e cada parâmetro vinculado em um cartão de aprovação antes de rodar.
+1. **Configure a conexão**: crie `~/.mcode-suite/sql.json` com as conexões e a senha no ambiente. Sem arquivo de configuração, o servidor sobe com uma conexão SQLite temporária em memória (`default`, `:memory:`) — sem dado real.
+2. **Explore o esquema primeiro**: rode `sql_health`, depois `sql_list`, depois `sql_schema` para ver tabelas, colunas, índices e chaves estrangeiras.
+3. **Consulte com segurança e aprove as escritas**: as leituras têm limite de linhas e tempo limite; cada escrita passa por um cartão de aprovação antes de rodar.
 
 ### Prompts prontos para copiar
 
-- **Panorama do esquema**: `Verifique a saúde da minha conexão de banco, liste todas as tabelas com a contagem aproximada de linhas e resuma como as tabelas principais se relacionam.`
-- **Análise somente leitura em CSV**: `Inspecione primeiro as colunas de orders e users, depois rode uma consulta somente leitura com a contagem de pedidos e a receita dos últimos 7 dias por status, em CSV.`
-- **Loop de atualização cuidadoso**: `Consulte primeiro o order id = 42 para eu conferir a linha, depois rode a atualização que marca como paga, com confirmação, e consulte novamente ao final.`
+- **Panorama do esquema**: `Verifique a saúde das minhas conexões de banco, liste as tabelas da conexão cloudpilot com a contagem aproximada de linhas e resuma como elas se relacionam.`
+- **Consulta em CSV**: `Inspecione as colunas da tabela orders e depois rode uma consulta somente leitura dos pedidos pagos dos últimos 7 dias, com no máximo 200 linhas, e me devolva em csv.`
+- **Correção com verificação**: `Consulte primeiro o pedido de id 42 para eu conferir a linha; depois proponha a atualização que marca como paga, aguarde minha confirmação e consulte de novo no final.`
 
-## Checklist rápido de problemas comuns
+## Checklist de problemas comuns
 
 | Sintoma | Causa provável | Solução |
 | :--- | :--- | :--- |
-| Só aparece `default (:memory:)` | Nenhum banco externo foi configurado ainda | Abra **DSH → Configurações → Banco de dados** (ou **Configurações → Plugins integrados → Banco de dados** / **Plugins → Banco de dados**), adicione e teste a conexão e salve (aplica na hora) |
-| `ECONNREFUSED` / `ETIMEDOUT` | Servidor do banco parado, host/porta errados ou firewall | Verifique host, porta e status do servidor em **Configurações → Banco de dados**, clique em **Testar** ou rode o teste de saúde de novo |
-| Erro de certificado TLS/SSL | O banco em nuvem exige TLS ou o certificado autoassinado foi rejeitado | Configure `ssl` / `?sslmode=` (ou `{ rejectUnauthorized: false }` / caminho de `ca`) |
-| `Access denied` / falha de autenticação | Credenciais incorretas | Atualize a senha em **Configurações → Banco de dados** (confirme com **Testar**) ou defina `DSH_SQL_PASSWORD_<NOME_DA_CONEXAO_EM_MAIUSCULO>` |
-| Escrita bloqueada sob a política `never` | A sessão bloqueia os cartões de aprovação interativos | Volte ao modo interativo (`ask`) ou ative `readOnly` para fluxos somente leitura |
+| Só aparece `default (:memory:)` | Nenhum banco externo foi configurado | Crie `~/.mcode-suite/sql.json` com `connections` e reinicie o MiniMax Code |
+| `ECONNREFUSED` / `ETIMEDOUT` | Banco parado, host/porta errados, firewall ou túnel SSH fechado | Confira host e porta; no CloudPilot, rode `D:\Projetos\Login-Cloud-Services.ps1` para subir o túnel |
+| `Access denied` / falha de autenticação | Credenciais incorretas | Confira `user` e a variável `MCODESUITE_SQL_PASSWORD_<NOME>` |
+| Erro de certificado TLS/SSL | O banco exige TLS ou o certificado autoassinado foi recusado | Configure `ssl` / `?sslmode=`; para certificado autoassinado use `{ "rejectUnauthorized": false }` ou informe `ca` |
+| `Unknown database` | Nome de `database` errado ou banco ainda não criado | Confira o campo `database` da conexão |
+| `no such table` / `relation "…" does not exist` | Maiúsculas/minúsculas ou esquema incompatível | Rode `sql_schema` sem `table` para ver os nomes reais |
+| `sql_exec` recusado por `readOnly` | `readOnly: true` global ou na conexão | É configuração, não aprovação: ajuste o arquivo e reinicie o servidor |
+| `sql_exec` devolve "CONFIRMACAO NECESSARIA" | A escrita exige aprovação do usuário | Mostre o cartão ao usuário e, se ele confirmar, repita a mesma chamada com `confirm: true` |
+| "0 linhas afetadas" | O `WHERE` não casou com nada, ou é DDL | Consulte com `sql_query` para conferir |
 
-## Atualização do plugin
+## Como a aprovação funciona no MCP
 
-Verifique atualizações no rodapé dos detalhes nativos do plugin. As verificações automáticas vêm ligadas por padrão; **a instalação automática vem desligada**. Componentes gerenciados pelo Suite são atualizados junto com o pacote.
+- `sql_query` é somente leitura e **não** pede confirmação.
+- `sql_exec` (gravação e DDL) passa pelo gate: a **primeira chamada não executa nada** e devolve o cartão de confirmação com a conexão de destino, os parâmetros vinculados e os avisos de risco (`DROP`, `TRUNCATE`, `DELETE`/`UPDATE` sem `WHERE`).
+- Só depois da confirmação do usuário o agente repete a **mesma** chamada com `confirm: true`; aí a escrita roda.
+- `readOnly: true` (global ou por conexão) recusa o `sql_exec` na hora — a confirmação não muda nada.
 
-## Plugin Redis da suíte
+## Documentação
 
-O **`dsh-redis`** faz parte desta suíte, na pasta `packages/redis`: cache e datastore Redis para o DSH, com pool de conexões limitado e testado por `PING`, varredura segura por cursor (nunca `KEYS`), lock distribuído com renovação automática, painel de configurações que aplica na hora e as mesmas proteções de escrita com aprovação.
-
-### Instalação no DSH
-
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
-
-**Perfil desktop:**
-
-```bash
-dsh plugin --profile desktop add dsh-redis
-```
-
-**Perfil web:**
-
-```bash
-dsh plugin --profile web add dsh-redis
-```
-
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
-
-Requisito do host: DSH `>=0.2.2-rc.3`.
-
-### Versão do npm × versão deste repositório
-
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-redis version` e compare com a `version` do `package.json` do pacote
-`dsh-redis` (pasta `packages/redis`). Para rodar exatamente o código daqui, instale a pasta local por
-`link:`, que cria um link simbólico para a pasta e carrega o código de lá, sem recompilar e sem publicar:
-
-```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/redis
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/redis
-```
-
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
-
-### Recursos do Redis
-
-| Módulo | Principais capacidades |
-| :--- | :--- |
-| **Várias conexões** | Quantas instâncias quiser (`cache`, `sessoes`, `fila`…), cada uma com host/porta/banco, TLS, prefixo de namespace e trava de somente leitura; a senha vem de campo mascarado ou de `DSH_REDIS_PASSWORD_<NOME>` |
-| **Pool limitado e saudável** | Aquecimento até `pool.min`, teto em `pool.max`, teste de saúde com `PING` e descarte das conexões ociosas — o `connected_clients` do Redis não cresce sem parar |
-| **Governança de comandos** | Teto de operações em voo, fila com contrapressão, tempo limite por comando e repetição automática **somente** de comandos idempotentes (`INCR` nunca é repetido) |
-| **Varredura segura** | `redis_scan` usa o cursor do `SCAN`, respeita `maxKeys` e informa quando o resultado foi truncado; o `KEYS`, que bloqueia o servidor, não é exposto |
-| **Lock distribuído** | Aquisição atômica (`SET NX PX`), liberação e renovação por script Lua que confere o token, e um watchdog que renova os locks retidos para que uma região crítica longa não perca o lock por TTL |
-| **Três camadas de proteção** | Somente leitura (global e por conexão), aprovação humana antes de cada escrita (conexão, chave e valor no cartão) e bloqueio das ferramentas destrutivas (`redis_del` vem desligado) |
-
-### Comece em 3 passos com o Redis
-
-1. **Configure a conexão**: abra **Configurações do DSH → Redis** (também em **Configurações → Plugins integrados → Redis** ou **Plugins → Redis (`dsh-redis`)**), preencha host/porta/banco e clique em **Testar**. Sem configurar nada, o plugin usa o Redis local `127.0.0.1:6379/0`.
-2. **Explore antes de escrever**: peça a lista das conexões e a varredura das chaves (`redis_list` e `redis_scan`) para saber o que existe.
-3. **Escreva com aprovação**: cada gravação passa por um cartão que mostra a conexão, a chave e o valor; `redis_del` só aparece depois de ligar **Ferramentas destrutivas**, e `readOnly` bloqueia toda escrita.
-
-### Ferramentas do Redis
-
-| Ferramenta | O que faz | Confirmação |
-| :--- | :--- | :--- |
-| `redis_list` | Lista as conexões, testa cada uma com `PING` e mostra as proteções em vigor | não |
-| `redis_scan` | Varredura por cursor, com limite de chaves | não |
-| `redis_get` | Lê uma chave e a devolve desserializada | não |
-| `redis_set` | Grava uma chave, com TTL opcional | **sim** |
-| `redis_del` | Apaga uma ou mais chaves | **sim** + exige `allowDestructive` |
-| `redis_exists` / `redis_ttl` / `redis_type` | Existência, tempo de expiração e tipo do dado | não |
-| `redis_hgetall` / `redis_hset` | Leitura e escrita de campos de hash | `hset`: **sim** |
-| `redis_incrby` | Incrementa (ou decrementa) um contador atômico | **sim** |
-| `redis_lock` / `redis_unlock` | Lock distribuído com token opaco | não |
-
-Guia completo, configuração e uso como biblioteca: [`packages/redis`](../redis) · [Guia de uso](../redis/docs/USAGE.md) · [Referência](../redis/docs/REFERENCE.pt-BR.md) · [Notas de versão](../redis/CHANGELOG.md)
-
-## Estrutura do repositório
-
-Este plugin vive na suíte [`dsh-suite`](https://github.com/efcunha/dsh-suite), que reúne quatro plugins
-publicáveis de forma independente. Cada um tem sua própria pasta, seu próprio `package.json` e seu próprio
-ciclo de release:
-
-| Caminho na suíte | Pacote | Conteúdo |
-| :--- | :--- | :--- |
-| `packages/sql/` | `dsh-sql` | Plugin de banco de dados: ferramentas `sql_*`, painel visual de configurações, adaptadores SQLite/MySQL/PostgreSQL e testes |
-| `packages/redis/` | `dsh-redis` | Plugin Redis: pool, codecs, chaveiro por prefixo, lock distribuído e ferramentas sob aprovação de escrita |
-| `packages/code-security/` | `dsh-code-security` | Plugin de segurança de código: varredura estática, revisão de alterações, auditoria de dependências |
-| `packages/docker/` | `@stardustlc/dsh-docker` | Plugin de contêineres: inspeção, logs e execução sob aprovação |
-
-Dentro de `packages/sql/`:
-
-| Caminho | Conteúdo |
-| :--- | :--- |
-| `docs/` | Guia de uso, referência completa e registro de validação do `dsh-sql` (pt-BR e inglês) |
-| `test/` | Suíte do `dsh-sql` (`node --test`) |
-| `scripts/` | Build do painel cliente, geração/localização das notas de versão e um túnel SSH de exemplo |
-
-Para desenvolver, rode dentro de `packages/sql` (o `packages/redis` tem os mesmos comandos):
-
-```bash
-cd packages/sql
-npm install
-npm run build   # tsc + painel cliente + notas de versão
-npm test        # build + node --test
-```
-
-O guia de instalação dos quatro plugins, nos perfis desktop e web, está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
-
-## Documentação e feedback
-
-- [Guia de uso](docs/USAGE.md) · [Referência completa](docs/REFERENCE.pt-BR.md) · [Notas de versão](CHANGELOG.md) · [Histórico de validação](docs/VALIDATION.md)
-- Suíte: [Guia de instalação e visão geral](https://github.com/efcunha/dsh-suite/blob/main/README.md)
-- Estrelas, [issues](https://github.com/efcunha/dsh-suite/issues) e [PRs](https://github.com/efcunha/dsh-suite/pulls) são bem-vindos (remova as credenciais antes).
+- [Guia de uso](docs/USAGE.md) · [Referência completa](docs/REFERENCE.pt-BR.md)
+- [Skill do plugin](plugin/skills/sql/SKILL.md) · [Notas de versão](CHANGELOG.md)
+- Suíte: visão geral em `D:\Projetos\mcode-suite\README.md`
 
 ## License
 
-[MIT](https://github.com/efcunha/dsh-suite/blob/main/packages/sql/LICENSE)
-
-<a id="o-que-faz"></a>
-<a id="requisitos-e-configuracao"></a>
+[MIT](LICENSE)

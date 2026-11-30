@@ -1,7 +1,7 @@
 /**
  * Operações de hash: campos, valores, contadores por campo e leitura em lote.
  *
- * @module dsh-redis/operations/hash
+ * @module mcode-redis/operations/hash
  */
 import { dv, ek, ev, run, type OpsContext } from './context.js'
 

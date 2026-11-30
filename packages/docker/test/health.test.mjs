@@ -11,7 +11,7 @@ test('docker_health com o daemon acessível devolve ok=true', async () => {
   assert.equal(value.ok, true)
   assert.match(String(value.checks[0].detail), /27\.1\.1/)
   const blocks = health.output.render({}, value)
-  assert.match(blocks[0].text, /Auto-verificação do dsh-docker: tudo certo/)
+  assert.match(blocks[0].text, /Auto-verificação do Docker: tudo certo/)
 })
 
 test('docker_health com o daemon inacessível devolve ok=false e explica o motivo', async () => {

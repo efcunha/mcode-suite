@@ -2,7 +2,7 @@
  * Varredura incremental do git diff: apenas as linhas adicionadas do unified
  * diff são interpretadas e mapeadas para os números de linha do arquivo novo.
  *
- * @module dsh-code-security/diff
+ * @module mcode-code-security/diff
  */
 
 import path from 'node:path'

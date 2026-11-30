@@ -10,7 +10,7 @@
  *  - lock      : primitivas de coordenação com TTL; seguem o modo somente leitura, mas não pedem
  *                confirmação (exigí-la em cada passo tornaria o par acquisition/liberação inútil).
  *
- * @module dsh-redis/tools
+ * @module mcode-redis/tools
  */
 import { performance } from 'node:perf_hooks'
 import type { ResolvedRedisConfig } from './config.js'
@@ -880,7 +880,7 @@ function assertToolKindsConsistent(definitions: RedisToolDefinition[]): void {
   const actual = [...names].sort()
   if (expected.length !== actual.length || expected.some((name, i) => name !== actual[i])) {
     throw new Error(
-      'As ferramentas registradas do dsh-redis não batem com REDIS_TOOL_NAMES. '
+      'As ferramentas registradas do Redis não batem com REDIS_TOOL_NAMES. '
       + 'Esperado: ' + expected.join(', ') + '. Encontrado: ' + actual.join(', ') + '.',
     )
   }

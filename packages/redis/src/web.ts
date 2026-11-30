@@ -10,7 +10,7 @@
  * - Persistir a configuração pelo serviço settings do host (mutate / update / replace); após a
  *   escrita, a referência ativa e o número de revisão entram em vigor imediatamente.
  *
- * @module dsh-redis/web
+ * @module mcode-redis/web
  */
 
 import { createHash } from 'node:crypto'
@@ -29,10 +29,10 @@ import { createRedis } from './service.js'
 import { annotateRedisError } from './tools.js'
 
 /** Rota de conexão autenticada do host DSH 0.2.2+. */
-export const REDIS_API_ROUTE = '/api/dsh-redis/settings'
+export const REDIS_API_ROUTE = '/api/mcode-redis/settings'
 
 /** Rota de compatibilidade de loopback do webServer legado do host. */
-export const REDIS_SETTINGS_ROUTE = '/_dsh/dsh-redis/settings'
+export const REDIS_SETTINGS_ROUTE = '/_dsh/mcode-redis/settings'
 
 const MAX_BODY_BYTES = 256 * 1024
 const DEFAULT_TEST_TIMEOUT_MS = 8000
@@ -338,22 +338,22 @@ function validateOriginHeader(origin: string, expectedRawHost: string): void {
   try {
     source = new URL(origin)
   } catch {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password || source.origin !== origin) {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   let expected: URL
   try {
     expected = new URL(source.protocol + '//' + expectedRawHost.trim())
   } catch {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (expected.username || expected.password || expected.pathname !== '/' || expected.search || expected.hash) {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   if (source.host !== expected.host) {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
 }
 
@@ -369,11 +369,11 @@ function validateCommonSecurityHeaders(params: {
     throw new RedisSettingsError('Somente GET e POST são suportados.', 405, 'method')
   }
   if (params.header !== '1') {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   const site = params.secFetchSite?.trim()
   if (site && site !== 'same-origin' && site !== 'none') {
-    throw new RedisSettingsError('Execute esta ação a partir da página de configurações do DSH atual.', 403, 'origin')
+    throw new RedisSettingsError('Execute esta ação a partir da página de configurações atual.', 403, 'origin')
   }
   const origin = params.origin?.trim()
   if (origin) {
@@ -1170,7 +1170,7 @@ export function createRedisSettingsBackend(
   return {
     snapshot,
 
-    /** Chamado pelo pipeline de conexão autenticada do host (/api/dsh-redis/settings). */
+    /** Chamado pelo pipeline de conexão autenticada do host (/api/mcode-redis/settings). */
     async fetch(request: Request): Promise<Response> {
       try {
         carrierGuard(request)
@@ -1239,8 +1239,8 @@ export function createRedisSettingsBackend(
 }
 
 /**
- * Monta as rotas de configurações na connection (/api/dsh-redis/settings) e no webServer
- * (/_dsh/dsh-redis/settings) do host. Devolve a função de limpeza que desmonta todas as rotas.
+ * Monta as rotas de configurações na connection (/api/mcode-redis/settings) e no webServer
+ * (/_dsh/mcode-redis/settings) do host. Devolve a função de limpeza que desmonta todas as rotas.
  */
 export function installRedisSettingsWeb(
   ctx: { inject?: Function } | null | undefined,
@@ -1277,7 +1277,7 @@ export function installRedisSettingsWeb(
         host.effect(() => {
           const off = mount()
           return typeof off === 'function' ? off : undefined
-        }, 'dsh-redis: api route')
+        }, 'redis: api route')
       } else {
         track(mount())
       }
@@ -1317,7 +1317,7 @@ export function installRedisSettingsWeb(
         webCtx.effect(() => {
           const off = mount()
           return typeof off === 'function' ? off : undefined
-        }, 'dsh-redis: settings route')
+        }, 'redis: settings route')
       } else {
         track(mount())
       }

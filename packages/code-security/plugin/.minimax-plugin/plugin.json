@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "mcode-code-security",
-  "displayName": "DSH code-security",
+  "displayName": "Code Security",
   "version": "0.10.5",
-  "description": "Revisão de segurança de código: varre o workspace em busca de injeção, segredos e criptografia fraca, revisa o diff do Git, audita dependências e revalida correções. As dez ferramentas do plugin code-security do DSH Harness ficam expostas como servidor MCP.",
+  "description": "Revisão de segurança de código: varre o workspace em busca de injeção, segredos e criptografia fraca, revisa o diff do Git, audita dependências e revalida correções.",
   "author": "Edson Fernandes Cunha",
   "icon": "icon.webp",
   "category": "Code",

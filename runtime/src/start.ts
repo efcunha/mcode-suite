@@ -77,6 +77,11 @@ export function startPlugin(options: StartOptions): void {
     name: options.name,
     version: options.version,
     listTools: () => buildMcpTools(host.tools, gated),
+    onRoots: (roots) => {
+      // A raiz do cliente e' o workspace da sessao, mas uma raiz explicita na
+      // configuracao do plugin tem precedencia: ela e' uma escolha do usuario.
+      if (options.workspace === undefined) host.setWorkspace(roots[0])
+    },
     callTool: async (name, args, signal): Promise<McpToolResult> => {
       const confirmed = args.confirm === true
       const forwarded: Record<string, unknown> = { ...args }

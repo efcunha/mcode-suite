@@ -56,7 +56,7 @@ test('docker_health: quando falha, dá um próximo passo', async () => {
   const health = buildDockerTools(cfg, runner).find((t) => t.name === 'docker_health')
   const value = await health.execute({})
   const text = health.output.render({}, value)[0].text
-  assert.match(text, /Auto-verificação do dsh-docker: problemas encontrados/)
+  assert.match(text, /Auto-verificação do Docker: problemas encontrados/)
   assert.match(text, /Próximo passo:/)
   assert.match(text, /docker_health de novo/)
 })

@@ -2,7 +2,7 @@
  * Codec do dsh-redis: agrupa o serializador de chaves e o de valores, como o `RedisTemplate`
  * agrupa `keySerializer` / `valueSerializer`.
  *
- * @module dsh-redis/codec
+ * @module mcode-redis/codec
  */
 import type { RedisCodecConfig } from '../config.js'
 import { PrefixedKeySerializer, type KeySerializer } from './key.js'

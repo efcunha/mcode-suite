@@ -290,7 +290,7 @@ function createMockHostContext() {
 
 // ---------- Tests ----------
 
-test('host schema validator mirror catches DSH UNSUPPORTED_SCHEMA traps', () => {
+test('host schema validator mirror catches UNSUPPORTED_SCHEMA traps', () => {
   // Rejects minimum / maximum (Issue #4a)
   assert.throws(
     () => assertObjectJsonSchema({ type: 'object', properties: { limit: { type: 'integer', minimum: 1 } } }, 'limit'),
@@ -334,7 +334,7 @@ test('host schema validator mirror catches DSH UNSUPPORTED_SCHEMA traps', () => 
   assert.ok(validateJsonSchemaValue(123, nullableSchema).length > 0)
 })
 
-test('all 6 registered tools pass strict DSH assertObjectJsonSchema on parameters and output.schema', async () => {
+test('all 6 registered tools pass strict assertObjectJsonSchema on parameters and output.schema', async () => {
   const ctx = createMockHostContext()
   try {
     apply(ctx, Config({}))
@@ -362,7 +362,7 @@ test('all 6 registered tools pass strict DSH assertObjectJsonSchema on parameter
 })
 
 test('all 6 tools runtime outputs conform to their own output.schema against a real SQLite DB', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-contract-'))
+  const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-contract-'))
   const dbFile = join(dir, 'contract.db')
   const parsedCfg = Config({
     connections: [{ name: 'local', engine: 'sqlite', file: dbFile }],

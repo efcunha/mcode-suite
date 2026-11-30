@@ -4,7 +4,7 @@
  * O comando `KEYS` não é exposto de propósito: em bancos com muitas chaves ele bloqueia o
  * servidor. Use `scan`/`scanKeys`, que percorrem o conjunto de chaves por cursor.
  *
- * @module dsh-redis/operations/key
+ * @module mcode-redis/operations/key
  */
 import type { ScanOptions, TimeUnit } from '../types.js'
 import { toMillis } from '../types.js'

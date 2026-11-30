@@ -8,7 +8,7 @@
  *
  * argv é sempre um array, sem shell: apenas a string de comando montada para o shell remoto passa por escape POSIX.
  *
- * @module dsh-docker/remote
+ * @module mcode-docker/remote
  */
 import fs from 'node:fs'
 import os from 'node:os'

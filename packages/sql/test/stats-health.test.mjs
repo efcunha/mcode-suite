@@ -8,7 +8,7 @@ import { buildSqlTools, resolveConfig, toCsv, toMarkdownTable } from '../lib/ind
 const cleanups = []
 
 function makeTools() {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-stats-'))
+  const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-stats-'))
   const cfg = resolveConfig({ connections: [{ name: 'local', engine: 'sqlite', file: join(dir, 'stats.db') }], maxRows: 100 })
   const { tools, adapters } = buildSqlTools(cfg, () => 'ask')
   const exec = tools.find((t) => t.name === 'sql_exec')

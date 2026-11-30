@@ -11,7 +11,7 @@
  *   3. ativas < maxSize           -> executa imediatamente (cresce além do núcleo)
  *   4. caso contrário             -> aplica a política de rejeição
  *
- * @module dsh-redis/executor/task-executor
+ * @module mcode-redis/executor/task-executor
  */
 import type { RedisExecutorConfig } from '../config.js'
 import { RedisPluginError, type ExecutorMetrics } from '../types.js'

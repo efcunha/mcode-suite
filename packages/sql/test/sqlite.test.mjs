@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createAdapter } from '../lib/index.js'
 
-const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-int-'))
+const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-int-'))
 const file = join(dir, 'test.db')
 const adapter = createAdapter({ name: 't', engine: 'sqlite', file })
 

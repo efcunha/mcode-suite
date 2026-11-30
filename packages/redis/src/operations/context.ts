@@ -1,7 +1,7 @@
 /**
  * Dependências compartilhadas por todos os módulos de operação do dsh-redis.
  *
- * @module dsh-redis/operations/context
+ * @module mcode-redis/operations/context
  */
 import type { Codec } from '../codec/index.js'
 import type { RedisClient } from '../connection/factory.js'

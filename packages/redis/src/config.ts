@@ -5,7 +5,7 @@
  * Toda mensagem de erro é escrita em português do Brasil e explica o próximo passo, no mesmo
  * espírito das mensagens do dsh-sql.
  *
- * @module dsh-redis/config
+ * @module mcode-redis/config
  */
 import type { RejectPolicy, Topology, ValueEncoding } from './types.js'
 

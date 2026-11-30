@@ -1,7 +1,7 @@
 /**
  * Operações de string: leitura, escrita com TTL, contadores e operações em lote.
  *
- * @module dsh-redis/operations/string
+ * @module mcode-redis/operations/string
  */
 import type { SetOptions, TimeUnit } from '../types.js'
 import { toMillis } from '../types.js'

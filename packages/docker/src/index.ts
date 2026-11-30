@@ -5,7 +5,7 @@
  * docker_images / docker_inspect / docker_exec / docker_manage / docker_health). A execução de processos usa o serviço subprocess oficial do DSH
  * (argv em array, sem shell), e docker_exec e o docker_manage destrutivo passam por padrão pela porta de aprovação do host. Zero dependências de runtime.
  *
- * @module dsh-docker
+ * @module mcode-docker
  */
 
 import { resolveConfig, type DockerConfig } from './config.js'

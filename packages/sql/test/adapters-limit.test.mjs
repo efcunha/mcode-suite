@@ -378,7 +378,7 @@ test('mysqlPoolConfig / postgresPoolConfig: padrões de timeout e mapeamento das
     { rejectUnauthorized: true, ca: pem },
   )
 
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-sql-ssl-'))
+  const dir = mkdtempSync(join(tmpdir(), 'mcode-sql-ssl-'))
   try {
     const caPath = join(dir, 'ca.pem')
     writeFileSync(caPath, pem, 'utf8')

@@ -18,7 +18,7 @@ export class AutomaticSecurity {
   attach(host: any): () => void {
     const off = [
       host.on('session/event', (session: any, event: any) => { void this.observe(session, event).catch(() => {}) }),
-      host.systemPrompt?.context?.({ name: 'dsh-code-security-review', order: 4200, interpolate: false, text: (context: any) => this.context(context.agent ?? context.scope) }),
+      host.systemPrompt?.context?.({ name: 'code-security-review', order: 4200, interpolate: false, text: (context: any) => this.context(context.agent ?? context.scope) }),
     ]
     for (const session of host.sessions?.list?.() ?? []) if (typeof session.header?.cwd === 'string' && !session.header.parentSession) void this.workbench.remember(session.header.cwd, session.id).catch(() => {})
     return () => { off.forEach(dispose => { if (typeof dispose === 'function') dispose() }); this.dispose() }

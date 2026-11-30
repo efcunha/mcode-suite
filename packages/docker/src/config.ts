@@ -1,7 +1,7 @@
 /**
  * Resolução de configuração do dsh-docker: caminho do engine, tempos limites, política de aprovação do exec e conexão remota (SSH).
  *
- * @module dsh-docker/config
+ * @module mcode-docker/config
  */
 import { defaultSshPath, expandHome, type RemoteConfig } from './remote.js'
 
