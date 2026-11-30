@@ -27,7 +27,7 @@
 
 ## 0.9.2 (2026-11-25)
 
-- Corrigido o alinhamento de múltiplas colunas no formulário visual de configurações do banco de dados: `.dsh-sql-grid-2` e `.dsh-sql-grid-3` passaram a usar `align-items: start`, evitando que campos vizinhos com dicas ou caixas de "limpar senha" fiquem desalinhados na vertical. (Multi-column alignment in the visual Database Settings form is fixed by adding `align-items: start` to `.dsh-sql-grid-2` and `.dsh-sql-grid-3`, so adjacent inputs stay top-aligned when hints or checkboxes appear.)
+- Corrigido o alinhamento de múltiplas colunas no formulário visual de configurações do banco de dados: `.mcode-sql-grid-2` e `.mcode-sql-grid-3` passaram a usar `align-items: start`, evitando que campos vizinhos com dicas ou caixas de "limpar senha" fiquem desalinhados na vertical. (Multi-column alignment in the visual Database Settings form is fixed by adding `align-items: start` to `.mcode-sql-grid-2` and `.mcode-sql-grid-3`, so adjacent inputs stay top-aligned when hints or checkboxes appear.)
 
 ## 0.9.1 (2026-11-23)
 
@@ -37,7 +37,7 @@
 
 - Corrigidos os problemas de validação de schema de ferramentas do host DSH 0.2.2 que provocavam rollback (#4, #5): as 4 ocorrências de `type: ['string', 'null']` na definição de saída do `sql_schema` foram trocadas por `oneOf: [{ type: 'string' }, { type: 'null' }]`, aceito pelo host, e a palavra-chave de restrição `minimum`, não suportada por `@deepseek-ai/dsh-tools`, foi removida de `sql_query.parameters.properties.limit` (a validação estrita de limites em runtime foi mantida). (Fix DSH 0.2.2 host schema failures (#4, #5): replace `type: ['string', 'null']` arrays in `sql_schema` outputs with `oneOf` and remove the unsupported `minimum` keyword on `sql_query.parameters.properties.limit`, keeping the runtime strict bound validation.)
 - Corrigido o erro de carregamento de configuração do `@deepseek-ai/schemastery@3.19.0` (#5): removidas as restrições `.step(100)`, `.step(1000)` e `.step(1)`, que conflavam com `min(1)` e `min(5000)` — antes elas faziam o padrão `maxRows: 1000` ser rejeitado por `(1000 - 1) % 100 === 99` e travavam a inicialização; o comportamento de validação de `step` em `src/host-config.ts` foi alinhado e foi adicionado o teste de regressão `test/host-contract.test.mjs`, que cobre o schema real do host e o contrato de validação de configuração. (Fix `@deepseek-ai/schemastery@3.19.0` load failures (#5): remove conflicting `.step(...)` constraints on `maxRows`/`queryTimeoutMs`/`execTimeoutMs`/`port` that rejected default `{ maxRows: 1000 }`, align `src/host-config.ts` step validation and add host contract tests.)
-- Novo painel visual nativo de configuração de banco de dados com backend autenticado (#5): DSH passa a oferecer um painel visual bilíngue, adaptado aos temas claro e escuro, em três entradas oficiais — «Configurações → Banco de dados» (`settings.section`), «Configurações → Plugins integrados → Banco de dados» (`settings.plugins.tab`) e «Plugins → Banco de dados» (`plugins.bundle.config`) — com cadastro, edição e remoção de conexões SQLite / MySQL / PostgreSQL, URI de conexão, 6 níveis de SSL para banco em nuvem e certificado CA PEM de várias linhas, somente leitura por conexão, preservação da senha ao deixar o campo em branco e opção de limpá-la, teste de conectividade em um clique («Testar conexão / Testar rascunho», com pool temporário somente leitura, timeout de 8 s e liberação garantida) e salvamento com aplicação imediata dos guardrails de somente leitura global, aprovação de escrita, limite de linhas, timeout e mascaramento de colunas sensíveis; o novo backend `/api/dsh-sql/settings` (com compatibilidade com o antigo loopback `/_dsh/dsh-sql/settings`) nunca devolve senha em texto puro, e o artefato obsoleto `lib/update-client.js` foi removido. (Ship a native bilingual visual Database Settings panel across all 3 official DSH slots backed by `/api/dsh-sql/settings` with zero-plaintext-secret responses, one-click live connectivity tests, custom multi-line PEM TLS support, and live-reloading guardrails.)
+- Novo painel visual nativo de configuração de banco de dados com backend autenticado (#5): DSH passa a oferecer um painel visual bilíngue, adaptado aos temas claro e escuro, em três entradas oficiais — «Configurações → Banco de dados» (`settings.section`), «Configurações → Plugins integrados → Banco de dados» (`settings.plugins.tab`) e «Plugins → Banco de dados» (`plugins.bundle.config`) — com cadastro, edição e remoção de conexões SQLite / MySQL / PostgreSQL, URI de conexão, 6 níveis de SSL para banco em nuvem e certificado CA PEM de várias linhas, somente leitura por conexão, preservação da senha ao deixar o campo em branco e opção de limpá-la, teste de conectividade em um clique («Testar conexão / Testar rascunho», com pool temporário somente leitura, timeout de 8 s e liberação garantida) e salvamento com aplicação imediata dos guardrails de somente leitura global, aprovação de escrita, limite de linhas, timeout e mascaramento de colunas sensíveis; o novo backend `/api/mcode-sql/settings` (com compatibilidade com o antigo loopback `/_dsh/mcode-sql/settings`) nunca devolve senha em texto puro, e o artefato obsoleto `lib/update-client.js` foi removido. (Ship a native bilingual visual Database Settings panel across all 3 official DSH slots backed by `/api/mcode-sql/settings` with zero-plaintext-secret responses, one-click live connectivity tests, custom multi-line PEM TLS support, and live-reloading guardrails.)
 
 ## 0.8.0 (2026-11-22)
 
@@ -68,23 +68,23 @@
 
 ## 0.6.5 (2026-11-20)
 
-- Componente de atualização compartilhado elevado para `@stardustlc/dsh-updates@0.2.7`: o cartão flutuante de lembrete «há uma nova versão» na página de conversa agora se recolhe sozinho após 15 s sem interação (com a pausa ao passar o mouse, focar, ver o histórico ou abrir o diálogo de confirmação; o aviso de instalação bem-sucedida se recolhe em 6 s, e os estados de instalação em andamento, falha ou necessidade de reinício permanecem visíveis). (Upgrade `@stardustlc/dsh-updates` to `0.2.7`: auto-dismiss idle update reminder cards after 15s and silent complete cards after 6s while pausing on hover/focus/notes/dialogs and keeping active, failed, or restart-required cards pinned.)
+- Componente de atualização compartilhado elevado para `a biblioteca compartilhada de atualizacoes@0.2.7`: o cartão flutuante de lembrete «há uma nova versão» na página de conversa agora se recolhe sozinho após 15 s sem interação (com a pausa ao passar o mouse, focar, ver o histórico ou abrir o diálogo de confirmação; o aviso de instalação bem-sucedida se recolhe em 6 s, e os estados de instalação em andamento, falha ou necessidade de reinício permanecem visíveis). (Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.7`: auto-dismiss idle update reminder cards after 15s and silent complete cards after 6s while pausing on hover/focus/notes/dialogs and keeping active, failed, or restart-required cards pinned.)
 
 ## 0.6.4 (2026-11-20)
 
-- Componente de atualização compartilhado elevado para `@stardustlc/dsh-updates@0.2.6`: correções validadas de ponta a ponta para a sobreposição entre o cartão flutuante e o botão de calendário, a cede de lugar imediata na montagem da página de detalhes e do painel de trabalho, e a redação diagnóstica dos erros `package-moved` / do gerenciador de pacotes, mantendo a atualização automática das verificações expiradas e a orientação de `bundle-in-use`. (Upgrade `@stardustlc/dsh-updates` to `0.2.6`: E2E-verified fixes for floating Calendar FAB clearance, immediate reminder yield on native detail/workbench mount, and clearer `package-moved` / package-manager error messages.)
+- Componente de atualização compartilhado elevado para `a biblioteca compartilhada de atualizacoes@0.2.6`: correções validadas de ponta a ponta para a sobreposição entre o cartão flutuante e o botão de calendário, a cede de lugar imediata na montagem da página de detalhes e do painel de trabalho, e a redação diagnóstica dos erros `package-moved` / do gerenciador de pacotes, mantendo a atualização automática das verificações expiradas e a orientação de `bundle-in-use`. (Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.6`: E2E-verified fixes for floating Calendar FAB clearance, immediate reminder yield on native detail/workbench mount, and clearer `package-moved` / package-manager error messages.)
 
 ## 0.6.3 (2026-11-18)
 
-- Componente de atualização compartilhado elevado para `@stardustlc/dsh-updates@0.2.5`: deduplicação do rodapé da página de detalhes de plugins instalados de forma independente (preservando a delegação de componentes do Suite e os cartões de atualização na conversa), explicação da mensagem de `bundle-in-use` para componentes em uso por um pacote e renovação automática dos metadados quando a verificação expira ou a versão remota muda, eliminando as travas de `check-first`. (Upgrade `@stardustlc/dsh-updates` to `0.2.5`: deduplicate standalone native plugin detail footers while keeping Suite delegation and in-chat reminder cards, surface clear `bundle-in-use` guidance, and automatically refresh expired update checks.)
+- Componente de atualização compartilhado elevado para `a biblioteca compartilhada de atualizacoes@0.2.5`: deduplicação do rodapé da página de detalhes de plugins instalados de forma independente (preservando a delegação de componentes do Suite e os cartões de atualização na conversa), explicação da mensagem de `bundle-in-use` para componentes em uso por um pacote e renovação automática dos metadados quando a verificação expira ou a versão remota muda, eliminando as travas de `check-first`. (Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.5`: deduplicate standalone native plugin detail footers while keeping Suite delegation and in-chat reminder cards, surface clear `bundle-in-use` guidance, and automatically refresh expired update checks.)
 
 ## 0.6.2 (2026-11-18)
 
-- Componente de atualização compartilhado elevado para `@stardustlc/dsh-updates@0.2.4`: novo cartão de lembrete de atualização em uma clique na página de conversa, verificação automática reduzida para 6 horas e, após uma atualização manual, a opção de habilitar a atualização automática ociosa com versões menores compatíveis. (Upgrade `@stardustlc/dsh-updates` to `0.2.4`: add an actionable in-chat hot-update reminder card, 6-hour background update checks, compatible minor+patch idle auto-updates, and a post-update opt-in prompt.)
+- Componente de atualização compartilhado elevado para `a biblioteca compartilhada de atualizacoes@0.2.4`: novo cartão de lembrete de atualização em uma clique na página de conversa, verificação automática reduzida para 6 horas e, após uma atualização manual, a opção de habilitar a atualização automática ociosa com versões menores compatíveis. (Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.4`: add an actionable in-chat hot-update reminder card, 6-hour background update checks, compatible minor+patch idle auto-updates, and a post-update opt-in prompt.)
 
 ## 0.6.1 (2026-11-18)
 
-- Sincronizado o `@stardustlc/dsh-updates` 0.2.3: a barra de atualização do painel lateral permanece oculta por padrão quando o plugin já está atualizado (ocupação zero de altura) e surge como uma faixa compacta de uma linha apenas quando há uma nova versão compatível ou uma atualização em execução, mantendo os controles completos na página nativa de detalhes do plugin. (Sync `@stardustlc/dsh-updates` to `0.2.3`: keep the sidebar workbench update footer hidden by default when up-to-date and surface a single-line compact strip only for actionable updates or active jobs.)
+- Sincronizado o `a biblioteca compartilhada de atualizacoes` 0.2.3: a barra de atualização do painel lateral permanece oculta por padrão quando o plugin já está atualizado (ocupação zero de altura) e surge como uma faixa compacta de uma linha apenas quando há uma nova versão compatível ou uma atualização em execução, mantendo os controles completos na página nativa de detalhes do plugin. (Sync `a biblioteca compartilhada de atualizacoes` to `0.2.3`: keep the sidebar workbench update footer hidden by default when up-to-date and surface a single-line compact strip only for actionable updates or active jobs.)
 
 ## 0.6.0 (2026-11-18)
 
@@ -96,7 +96,7 @@
 
 ## 0.5.15 (2026-11-18)
 
-- Sincronizado o `@stardustlc/dsh-updates` 0.2.1: restaurada a atualização unificada do pacote Suite (removendo a conversão em pacotes separados), preservando a atualização no local e o rollback automático em caso de falha, tanto para o Suite quanto para plugins independentes. (Sync `@stardustlc/dsh-updates` to `0.2.1`: restore unified Suite bundle updates while retaining in-place hot reload and automatic rollback.)
+- Sincronizado o `a biblioteca compartilhada de atualizacoes` 0.2.1: restaurada a atualização unificada do pacote Suite (removendo a conversão em pacotes separados), preservando a atualização no local e o rollback automático em caso de falha, tanto para o Suite quanto para plugins independentes. (Sync `a biblioteca compartilhada de atualizacoes` to `0.2.1`: restore unified Suite bundle updates while retaining in-place hot reload and automatic rollback.)
 
 ## 0.5.14 (2026-11-18)
 
@@ -108,7 +108,7 @@
 
 ## 0.5.12 (2026-11-14)
 
-- Compatibilidade com DSH 0.2.2-rc.3: a declaração de versão mínima do Harness foi elevada para 0.2.2-rc.3, sem alterações no código de runtime. (Support DSH 0.2.2-rc.3: raise the minimum Harness declaration to 0.2.2-rc.3; runtime code is unchanged.)
+- Compatibilidade com DSH 0.2.2-rc.3: a declaração de versão mínima do host foi elevada para 0.2.2-rc.3, sem alterações no código de runtime. (Support DSH 0.2.2-rc.3: raise the minimum host declaration to 0.2.2-rc.3; runtime code is unchanged.)
 
 ## 0.5.11 (2026-11-04)
 
@@ -180,7 +180,7 @@
 
 ## 0.4.4 (2026-09-28)
 
-- Declaração de compatibilidade e verificação de carregamento conjunto atualizadas para o Harness oficial 0.2.0-rc.1; o código de runtime não mudou. O escopo da validação está em [Registro de validação](docs/VALIDATION.md). (Update the compatibility statement and joint-loading verification for the official Harness 0.2.0-rc.1; runtime code is unchanged.)
+- Declaração de compatibilidade e verificação de carregamento conjunto atualizadas para o host oficial 0.2.0-rc.1; o código de runtime não mudou. O escopo da validação está em [Registro de validação](docs/VALIDATION.md). (Update the compatibility statement and joint-loading verification for the official host 0.2.0-rc.1; runtime code is unchanged.)
 
 ## Mudanças anteriores
 

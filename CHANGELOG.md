@@ -12,6 +12,7 @@ projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - Versões dos pacotes alinhadas com a da suíte (`0.1.2`).
+- Changelogs dos plugins traduzidos para o inglês, e o aviso de terceiros do code-security em pt-BR.
 
 - Documentação completa em inglês, ao lado da versão em português: `README.en.md`,
   `docs/PORTING.en.md`, `examples/README.en.md` e uma Skill por plugin

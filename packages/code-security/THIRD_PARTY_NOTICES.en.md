@@ -1,5 +1,7 @@
 # Third-party components
 
+[Português (Brasil)](THIRD_PARTY_NOTICES.pt-BR.md) · **English**
+
 The plugin and the original rules in rules/semgrep.yml are MIT licensed.
 
 Runtime dependencies are installed as separate npm packages and retain their own notices:

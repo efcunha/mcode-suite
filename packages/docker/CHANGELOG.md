@@ -30,28 +30,28 @@
 
 ## 0.5.20 (2026-11-20)
 
-- Atualiza o componente compartilhado de atualizações para `@stardustlc/dsh-updates@0.2.7`: o cartão flutuante de aviso "nova versão" na página de conversa se recolhe sozinho após 15s sem interação (com pausa automática ao passar o mouse, focar, abrir o histórico ou exibir o diálogo de confirmação; o aviso de instalação bem-sucedida se recolhe em 6s, enquanto instalação em andamento, falha ou necessidade de reinício continuam visíveis).
-- Upgrade `@stardustlc/dsh-updates` to `0.2.7`: auto-dismiss idle update reminder cards after 15s and silent complete cards after 6s while pausing on hover/focus/notes/dialogs and keeping active, failed, or restart-required cards pinned.
+- Atualiza o componente compartilhado de atualizações para `a biblioteca compartilhada de atualizacoes@0.2.7`: o cartão flutuante de aviso "nova versão" na página de conversa se recolhe sozinho após 15s sem interação (com pausa automática ao passar o mouse, focar, abrir o histórico ou exibir o diálogo de confirmação; o aviso de instalação bem-sucedida se recolhe em 6s, enquanto instalação em andamento, falha ou necessidade de reinício continuam visíveis).
+- Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.7`: auto-dismiss idle update reminder cards after 15s and silent complete cards after 6s while pausing on hover/focus/notes/dialogs and keeping active, failed, or restart-required cards pinned.
 
 ## 0.5.19 (2026-11-20)
 
-- Atualiza o componente compartilhado de atualizações para `@stardustlc/dsh-updates@0.2.6`: correções verificadas ponta a ponta para a sobreposição entre o cartão flutuante e o botão de calendário, o deslocamento imediato na montagem da página de detalhes/estação de trabalho e o texto de diagnóstico de erros de `package-moved` / gerenciador de pacotes, mantendo a atualização automática de verificações expiradas e a orientação de `bundle-in-use`.
-- Upgrade `@stardustlc/dsh-updates` to `0.2.6`: E2E-verified fixes for floating Calendar FAB clearance, immediate reminder yield on native detail/workbench mount, and clearer `package-moved` / package-manager error messages, alongside auto-refresh and `bundle-in-use` guidance.
+- Atualiza o componente compartilhado de atualizações para `a biblioteca compartilhada de atualizacoes@0.2.6`: correções verificadas ponta a ponta para a sobreposição entre o cartão flutuante e o botão de calendário, o deslocamento imediato na montagem da página de detalhes/estação de trabalho e o texto de diagnóstico de erros de `package-moved` / gerenciador de pacotes, mantendo a atualização automática de verificações expiradas e a orientação de `bundle-in-use`.
+- Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.6`: E2E-verified fixes for floating Calendar FAB clearance, immediate reminder yield on native detail/workbench mount, and clearer `package-moved` / package-manager error messages, alongside auto-refresh and `bundle-in-use` guidance.
 
 ## 0.5.18 (2026-11-18)
 
-- Atualiza o componente compartilhado de atualizações para `@stardustlc/dsh-updates@0.2.5`: remove duplicatas no rodapé da página de detalhes de plugins instalados isoladamente (mantendo a delegação de componentes do conjunto e os cartões de hot update na conversa), completa a orientação de `bundle-in-use` para o conjunto já em uso e atualiza automaticamente os metadados quando a verificação expira ou a versão remota muda, eliminando de vez os travamentos de `check-first`.
-- Upgrade `@stardustlc/dsh-updates` to `0.2.5`: deduplicate standalone native plugin detail footers while keeping Suite delegation and in-chat reminder cards, surface clear `bundle-in-use` guidance, and automatically refresh expired update checks without `check-first` stalls.
+- Atualiza o componente compartilhado de atualizações para `a biblioteca compartilhada de atualizacoes@0.2.5`: remove duplicatas no rodapé da página de detalhes de plugins instalados isoladamente (mantendo a delegação de componentes do conjunto e os cartões de hot update na conversa), completa a orientação de `bundle-in-use` para o conjunto já em uso e atualiza automaticamente os metadados quando a verificação expira ou a versão remota muda, eliminando de vez os travamentos de `check-first`.
+- Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.5`: deduplicate standalone native plugin detail footers while keeping Suite delegation and in-chat reminder cards, surface clear `bundle-in-use` guidance, and automatically refresh expired update checks without `check-first` stalls.
 
 ## 0.5.17 (2026-11-18)
 
-- Atualiza o componente compartilhado de atualizações para `@stardustlc/dsh-updates@0.2.4`: novo cartão de lembrete de hot update com um clique na página de conversa, verificação automática a cada 6 horas e, após um hot update manual, opção de ativar as atualizações automáticas ociosas que incluem versões menores compatíveis.
-- Upgrade `@stardustlc/dsh-updates` to `0.2.4`: add an actionable in-chat hot-update reminder card, 6-hour background update checks, compatible minor+patch idle auto-updates, and a post-update opt-in prompt.
+- Atualiza o componente compartilhado de atualizações para `a biblioteca compartilhada de atualizacoes@0.2.4`: novo cartão de lembrete de hot update com um clique na página de conversa, verificação automática a cada 6 horas e, após um hot update manual, opção de ativar as atualizações automáticas ociosas que incluem versões menores compatíveis.
+- Upgrade `a biblioteca compartilhada de atualizacoes` to `0.2.4`: add an actionable in-chat hot-update reminder card, 6-hour background update checks, compatible minor+patch idle auto-updates, and a post-update opt-in prompt.
 
 ## 0.5.16 (2026-11-18)
 
-- Sincroniza `@stardustlc/dsh-updates` 0.2.3: a barra de atualizações no rodapé da estação de trabalho da barra lateral fica oculta por padrão (ocupação de altura zero) e só exibe uma faixa compacta de uma linha quando há nova versão compatível ou uma atualização em andamento; as configurações completas de atualização e o ponto de verificação permanecem no rodapé da página de detalhes "Plugins" do DSH.
-- Sync `@stardustlc/dsh-updates` 0.2.3: keep the sidebar workbench update footer hidden by default when up-to-date, surfacing a single-line compact strip only for actionable updates or active jobs while retaining full controls in native Plugin Details.
+- Sincroniza `a biblioteca compartilhada de atualizacoes` 0.2.3: a barra de atualizações no rodapé da estação de trabalho da barra lateral fica oculta por padrão (ocupação de altura zero) e só exibe uma faixa compacta de uma linha quando há nova versão compatível ou uma atualização em andamento; as configurações completas de atualização e o ponto de verificação permanecem no rodapé da página de detalhes "Plugins" do DSH.
+- Sync `a biblioteca compartilhada de atualizacoes` 0.2.3: keep the sidebar workbench update footer hidden by default when up-to-date, surfacing a single-line compact strip only for actionable updates or active jobs while retaining full controls in native Plugin Details.
 
 ## 0.5.15 (2026-11-18)
 
@@ -65,8 +65,8 @@
 
 ## 0.5.13 (2026-11-18)
 
-- Sincroniza `@stardustlc/dsh-updates` 0.2.1: restaura a atualização unificada do pacote Suite (removendo a migração para pacotes separados), mantendo o hot reload no lugar e o rollback automático em caso de falha tanto para o conjunto quanto para os plugins isolados.
-- Sync `@stardustlc/dsh-updates` 0.2.1: restore unified Suite bundle updates (removing standalone conversion) while retaining in-place hot reload and automatic rollback.
+- Sincroniza `a biblioteca compartilhada de atualizacoes` 0.2.1: restaura a atualização unificada do pacote Suite (removendo a migração para pacotes separados), mantendo o hot reload no lugar e o rollback automático em caso de falha tanto para o conjunto quanto para os plugins isolados.
+- Sync `a biblioteca compartilhada de atualizacoes` 0.2.1: restore unified Suite bundle updates (removing standalone conversion) while retaining in-place hot reload and automatic rollback.
 
 ## 0.5.12 (2026-11-18)
 
@@ -80,8 +80,8 @@
 
 ## 0.5.10 (2026-11-14)
 
-- Compatibilidade com DSH 0.2.2-rc.3: a declaração de versão mínima do Harness sobe para 0.2.2-rc.3; o código de execução não muda.
-- Support DSH 0.2.2-rc.3: raise the minimum Harness declaration to 0.2.2-rc.3; runtime code is unchanged.
+- Compatibilidade com DSH 0.2.2-rc.3: a declaração de versão mínima do host sobe para 0.2.2-rc.3; o código de execução não muda.
+- Support DSH 0.2.2-rc.3: raise the minimum host declaration to 0.2.2-rc.3; runtime code is unchanged.
 
 ## 0.5.9 (2026-11-04)
 
@@ -157,8 +157,8 @@
 
 ## 0.3.4 (2026-09-28)
 
-- Atualiza a declaração de compatibilidade com o Harness oficial 0.2.0-rc.1 e a verificação de carregamento conjunto; o código de execução não muda. O escopo da verificação está no [registro de validação](docs/VALIDATION.md).
+- Atualiza a declaração de compatibilidade com o host oficial 0.2.0-rc.1 e a verificação de carregamento conjunto; o código de execução não muda. O escopo da verificação está no [registro de validação](docs/VALIDATION.md).
 
 ## Mudanças anteriores
 
-O histórico completo está nos [registros de commit do GitHub](https://github.com/STARDUSTLC666/dsh-docker/commits/master).
+O histórico completo está nos [registros de commit do GitHub](https://github.com/STARDUSTLC666/mcode-docker/commits/master).

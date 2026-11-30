@@ -10,8 +10,8 @@ Todas as mudanças relevantes deste plugin são anotadas aqui. O formato segue o
 
 ### Adicionado
 
-- Plugin `dsh-redis` para o DeepSeek Harness (`>=0.2.2-rc.3`), com núcleo independente do host
-  (`dsh-redis/core`).
+- Plugin `mcode-redis` para o o host original (`>=0.2.2-rc.3`), com núcleo independente do host
+  (`mcode-redis/core`).
 - Várias conexões Redis, cada uma com host/porta/banco, TLS, prefixo de namespace, trava de
   somente leitura e senha por campo mascarado ou variável de ambiente
   `DSH_REDIS_PASSWORD_<NOME>`.
@@ -53,9 +53,9 @@ Todas as mudanças relevantes deste plugin são anotadas aqui. O formato segue o
 
 O plugin foi implantado contra o Redis do CloudPilot, que fica na rede privada de uma VPS e não
 é exposto publicamente. O caminho é um túnel SSH sobre um sidecar `socat` no VPS, no mesmo
-desenho já usado pelo `dsh-sql` para o PostgreSQL. As 14 verificações de integração passaram
+desenho já usado pelo `mcode-sql` para o PostgreSQL. As 14 verificações de integração passaram
 contra esse Redis, e no host as 13 ferramentas foram registradas com a conexão marcada como
 somente leitura.
 
 [Não publicado]: https://github.com/efcunha/dsh-database/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/efcunha/dsh-database/releases/tag/dsh-redis-v0.1.0
+[0.1.0]: https://github.com/efcunha/dsh-database/releases/tag/mcode-redis-v0.1.0

@@ -12,6 +12,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Package versions aligned with the suite (`0.1.2`).
+- Plugin changelogs translated to English, and the code-security third-party notice in pt-BR.
 
 - Full English documentation next to the Portuguese one: `README.en.md`,
   `docs/PORTING.en.md`, `examples/README.en.md` and one Skill per plugin
