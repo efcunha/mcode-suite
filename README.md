@@ -133,7 +133,7 @@ plugins.
 
 | Checagem | Resultado |
 | :-- | :-- |
-| Testes dos 4 plugins | 573 testes, 555 passam, 0 falha (18 pulados por dependência externa) |
+| Testes dos 4 plugins | 574 testes, 556 passam, 0 falha (18 pulados por dependência externa) |
 | Type-check | `npm run typecheck` verde (runtime + 4 pacotes) |
 | Build dos pacotes | sql 1,8 MiB · redis 515 KiB · docker 59 KiB · code-security 2,3 MiB |
 | Conformidade MiniMax Plugin V1 | 4/4 OK (limites, manifesto, ícone, MCP, Skills) |
