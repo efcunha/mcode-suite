@@ -16,5 +16,7 @@ export function dockerApprovalCheck(enabled: boolean, policy: DockerApprovalPoli
   if (!enabled) return { ok: true, detail: setting + '=false; este plugin não exige uma confirmação separada e as demais políticas do host continuam valendo' }
   if (policy === 'never') return { ok: false, detail: 'o plugin exige confirmação, mas a política de aprovação atual (never) não permite perguntar; mude para um modo que permita perguntar ou peça ao usuário para definir ' + setting + '=false explicitamente' }
   if (policy === 'ask') return { ok: true, detail: 'ativado; política atual ask, com a pergunta feita pelo host (recusa se ninguém responder)' }
-  return { ok: false, detail: 'ativado; não foi possível ler a política de aprovação da sessão atual, então a disponibilidade ainda não está confirmada' }
+  // Sem política definida na sessao, o gate pergunta assim mesmo: quem recebe a
+  // pergunta decide. So a politica 'never' impede a pergunta de sair.
+  return { ok: true, detail: 'ativado; a confirmação é pedida antes da operação rodar - na conversa com o usuário, já que a sessão não define uma política de aprovação' }
 }

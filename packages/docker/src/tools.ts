@@ -354,7 +354,7 @@ export function buildDockerTools(config: ResolvedDockerConfig, runner: ProcessRu
               ? '  · Quando a host remota estiver inacessível, verifique primeiro o SSH (remoteHost / remoteKeyPath / porta / firewall) e depois confirme se o prefixo remoteCommand (padrão sudo -n stackctl shell --) e o remoteBinary (padrão podman) estão corretos.'
               : '  · Depois de iniciar o Docker Desktop / dockerd, rode docker_health de novo; se o comando não for encontrado, informe o caminho completo em dockerPath na configuração do plugin.')
           }
-          if (failed.some(name => name.includes('porta de aprovação'))) lines.push('  · Quando a porta de aprovação não estiver disponível, mude a política de aprovação da sessão para um modo que permita perguntar (ask), ou peça ao usuário para definir explicitamente execApproval / manageApproval = false (depois disso não há mais perguntas, use com cuidado).')
+          if (failed.some(name => name.includes('porta de aprovação'))) lines.push('  · A política de aprovação da sessão está em never, que não permite perguntar: mude para um modo que permita perguntar (ask) ou peça ao usuário para definir explicitamente execApproval / manageApproval = false (depois disso não há mais perguntas, use com cuidado).')
           if (!failed.some(name => name.includes('porta de aprovação')) && !failed.some(name => name.includes('daemon'))) lines.push('  · Depois de tratar os itens ❌ acima conforme a explicação, rode docker_health de novo para conferir.')
         }
         return [{ type: 'text', text: lines.join('\n') }]
