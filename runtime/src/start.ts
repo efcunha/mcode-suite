@@ -10,7 +10,7 @@
  *
  * @module mcode-suite/runtime/start
  */
-import { DshHost, type HostOptions } from './host.js'
+import { PluginHost, type HostOptions } from './host.js'
 import { startMcpServer, toMcpContent, type McpTool, type McpToolResult } from './mcp.js'
 import type { ToolDefinition } from './types.js'
 
@@ -62,7 +62,7 @@ export function buildMcpTools(tools: Map<string, ToolDefinition>, gated: Set<str
  * Sobe o plugin: host simulado + servidor MCP.
  */
 export function startPlugin(options: StartOptions): void {
-  const host = new DshHost({
+  const host = new PluginHost({
     config: options.config,
     cwd: options.cwd,
     workspace: options.workspace ?? process.env.MCODESUITE_WORKSPACE,

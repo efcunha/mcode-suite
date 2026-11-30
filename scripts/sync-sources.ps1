@@ -1,15 +1,18 @@
-# Copia os plugins do DeepSeek Harness (dsh-suite) para o mcode-suite.
-#
-# A origem e' somente leitura: nada em D:\Projetos\dsh-suite e' alterado.
-# A copia e' feita arquivo a arquivo (sem -Recurse na escrita) para respeitar a
-# politica de seguranca local, que bloqueia escrita recursiva fora do workspace.
-#
-# Uso: pwsh -NoProfile -File scripts/copy-from-dsh.ps1
+<#
+Copia o codigo-fonte dos plugins de origem para dentro deste repositorio.
 
+A origem e' somente leitura: nada e' alterado no repositorio de origem. A copia
+e' feita arquivo a arquivo (sem -Recurse na escrita) para respeitar a politica
+de seguranca local.
+
+Uso: pwsh -NoProfile -File scripts/sync-sources.ps1 -Source <pasta-de-origem>
+#>
 [CmdletBinding()]
 param(
-  [string]$Source = 'D:\Projetos\dsh-suite\packages',
-  [string]$Target = 'D:\Projetos\mcode-suite\packages',
+  [Parameter(Mandatory)]
+  [string]$Source,
+
+  [string]$Target = (Join-Path (Split-Path -Parent $PSScriptRoot) 'packages'),
   [string[]]$Packages = @('sql', 'redis', 'docker', 'code-security')
 )
 
@@ -24,7 +27,7 @@ $excludedFiles = @(
 foreach ($pkg in $Packages) {
   $from = Join-Path $Source $pkg
   if (-not (Test-Path -LiteralPath $from)) {
-    Write-Warning "pacote ausente na origem: $from"
+    Write-Warning ("pacote ausente na origem: " + $from)
     continue
   }
   $copied = 0

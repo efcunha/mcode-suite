@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = process.argv[2]
 const callTool = process.argv[3]
-const external = ['pg-native', 'betterleaks', 'semgrep', 'osv-scanner', '@stardustlc/dsh-updates']
+const external = ['pg-native', 'betterleaks', 'semgrep', 'osv-scanner']
 
 if (!pkg) {
   console.error('uso: node scripts/smoke-mcp.mjs <pacote> [ferramenta]')

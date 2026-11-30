@@ -1,11 +1,11 @@
 /**
- * Roda a suite de testes herdada do DSH Harness contra o runtime novo.
+ * Roda a suite de testes de cada plugin contra o runtime compartilhado.
  *
  * 1. compila o runtime e cada plugin (tsc) para lib/
  * 2. roda node --test nos testes de cada pacote
  *
- * Os testes que dependiam do host do DSH usam o simulador do runtime; os que
- * exercitam apenas o painel web do DSH sao ignorados (sem equivalente no MCode).
+ * Os testes que dependiam do host original usam o simulador do runtime; os que
+ * exercitam apenas o painel web do host original sao ignorados (sem equivalente aqui).
  *
  * Uso: node scripts/run-tests.mjs [pacote...]
  */

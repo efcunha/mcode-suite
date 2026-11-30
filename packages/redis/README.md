@@ -1,3 +1,18 @@
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin Redis" width="720">
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-ptbr-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-dark.svg">
+    <img alt="Fluxo de uso do plugin Redis" src="docs/assets/intro/workflow-ptbr-light.svg" width="1200">
+  </picture>
+</p>
+
+
+</p>
+
+
 # Redis — plugin para o MiniMax Code
 
 **Português (Brasil)** · [English](README.en.md)

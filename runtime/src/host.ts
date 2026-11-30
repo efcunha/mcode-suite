@@ -48,7 +48,7 @@ export interface HostToolResult {
   error?: string
 }
 
-export class DshHost {
+export class PluginHost {
   /** Ferramentas registradas pelo apply() do plugin. */
   readonly tools = new Map<string, ToolDefinition>()
   /** Guardas monotonicas: uma negacao aqui nao pode ser revertida. */

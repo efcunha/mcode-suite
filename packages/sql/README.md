@@ -1,5 +1,10 @@
 **Português (Brasil)** · [English](README.en.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin SQL" width="720">
+</p>
+
+
 # SQL
 
 > **Inspecione o esquema antes de responder, com consultas somente leitura limitadas e escritas aprovadas uma a uma.**
@@ -7,6 +12,16 @@
 Plugin de banco de dados para o **MiniMax Code**, com suporte a SQLite, MySQL e PostgreSQL. Ele expõe seis ferramentas MCP — `sql_list`, `sql_health`, `sql_schema`, `sql_stats`, `sql_query` e `sql_exec` — para listar conexões, inspecionar o esquema, consultar dados com limite de linhas e executar gravações com aprovação explícita do usuário.
 
 **[Recursos](#recursos) · [Ferramentas](#ferramentas-do-sql) · [Instalação](#instalação-no-minimax-code) · [Configuração](#configuração) · [Comece em 3 passos](#comece-em-3-passos) · [Guia de uso](docs/USAGE.md) · [Referência](docs/REFERENCE.pt-BR.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-ptbr-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-dark.svg">
+    <img alt="Fluxo de uso do plugin SQL" src="docs/assets/intro/workflow-ptbr-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Recursos
 

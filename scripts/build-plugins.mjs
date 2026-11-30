@@ -19,7 +19,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packages = ['sql', 'redis', 'docker', 'code-security']
 
 /** Dependencias opcionais que nao fazem parte do pacote e ficam de fora do bundle. */
-const external = ['pg-native', 'betterleaks', 'semgrep', 'osv-scanner', '@stardustlc/dsh-updates']
+const external = ['pg-native', 'betterleaks', 'semgrep', 'osv-scanner']
 
 /**
  * Arquivos que o plugin carrega em tempo de execucao, por URL relativa ao bundle.

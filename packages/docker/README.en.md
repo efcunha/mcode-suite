@@ -1,5 +1,10 @@
 **English** · [Português (BR)](README.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin Docker" width="720">
+</p>
+
+
 # Docker
 
 > **Inspect containers and logs read-only, and only apply changes after the user's explicit approval.**
@@ -7,6 +12,16 @@
 **MiniMax Code** plugin for container management: lists containers and images, reads logs, inspects state, runs commands inside a container under approval, and controls the lifecycle (`start` / `stop` / `restart` / `rm`). In the CloudPilot environment, it talks to the VPS container runtime over SSH.
 
 **[Features](#features) · [Installing](#installing) · [Configuration](#configuration) · [CloudPilot environment](#cloudpilot-environment) · [Approval](#approval-in-mcp) · [Start using it](#start-using-it) · [Full reference](docs/REFERENCE.en.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-en-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-dark.svg">
+    <img alt="Docker plugin workflow" src="docs/assets/intro/workflow-en-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Features
 

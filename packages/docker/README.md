@@ -1,5 +1,10 @@
 **Português (BR)** · [English](README.en.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin Docker" width="720">
+</p>
+
+
 # Docker
 
 > **Inspecione containers e logs em modo somente leitura e só aplique mudanças depois da aprovação explícita do usuário.**
@@ -7,6 +12,16 @@
 Plugin do **MiniMax Code** para gerenciamento de containers: lista containers e imagens, lê logs, inspeciona o estado, executa comandos dentro do container sob aprovação e controla o ciclo de vida (`start` / `stop` / `restart` / `rm`). No ambiente CloudPilot, fala com o runtime de containers do VPS por SSH.
 
 **[Recursos](#recursos) · [Instalação](#instalação) · [Configuração](#configuração) · [Ambiente CloudPilot](#ambiente-cloudpilot) · [Aprovação](#aprovação-no-mcp) · [Como usar](#como-usar) · [Referência completa](docs/REFERENCE.pt-BR.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-ptbr-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-dark.svg">
+    <img alt="Fluxo de uso do plugin Docker" src="docs/assets/intro/workflow-ptbr-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Recursos
 

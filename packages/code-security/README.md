@@ -1,5 +1,10 @@
 **Português (Brasil)** · [English](README.en.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin Code Security" width="720">
+</p>
+
+
 # Code Security
 
 > **Enxergue os problemas de segurança nas alterações, mostre a evidência e feche o ciclo revalidando a correção.**
@@ -10,6 +15,16 @@ o diff do Git, auditam dependências, mantêm uma linha de base e exportam o res
 SARIF ou Markdown.
 
 **[Recursos](#recursos) · [Instalação no MiniMax Code](#instalação-no-minimax-code) · [Como usar](#como-usar) · [Configuração](#configuração) · [Referência completa](docs/REFERENCE.pt-BR.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-ptbr-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-ptbr-dark.svg">
+    <img alt="Fluxo de uso do plugin Code Security" src="docs/assets/intro/workflow-ptbr-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Recursos
 

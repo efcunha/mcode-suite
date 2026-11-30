@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DshHost } from '../../../runtime/lib/host.js'
+import { PluginHost } from '../../../runtime/lib/host.js'
 import { apply } from '../lib/index.js'
 
 const EXPECTED = ['docker_ps', 'docker_logs', 'docker_images', 'docker_inspect', 'docker_exec', 'docker_manage', 'docker_health']
 
 test('apply registra as sete ferramentas no host do runtime', () => {
-  const host = new DshHost({ cwd: process.cwd() })
+  const host = new PluginHost({ cwd: process.cwd() })
   apply(host.ctx, {})
   assert.deepEqual([...host.tools.keys()].sort(), [...EXPECTED].sort())
   for (const name of EXPECTED) {
@@ -17,7 +17,7 @@ test('apply registra as sete ferramentas no host do runtime', () => {
 })
 
 test('o gate de aprovacao cobre exec e manage', async () => {
-  const host = new DshHost({ cwd: process.cwd() })
+  const host = new PluginHost({ cwd: process.cwd() })
   apply(host.ctx, {})
   const denied = await host.callTool('docker_exec', { container: 'web', command: 'df -h' })
   assert.equal(denied.status, 'ask')
@@ -25,7 +25,7 @@ test('o gate de aprovacao cobre exec e manage', async () => {
 })
 
 test('dispose do host remove as ferramentas', async () => {
-  const host = new DshHost({ cwd: process.cwd() })
+  const host = new PluginHost({ cwd: process.cwd() })
   apply(host.ctx, {})
   await host.dispose()
   assert.equal(host.tools.size, 0)

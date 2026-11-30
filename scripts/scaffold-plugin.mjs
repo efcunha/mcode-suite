@@ -29,12 +29,15 @@ if (pkg === '') {
   process.exit(1)
 }
 
+const DISPLAY_NAMES = { sql: 'SQL', redis: 'Redis', docker: 'Docker', 'code-security': 'Code Security' }
+const displayName = DISPLAY_NAMES[pkg] ?? pkg
+
 const manifest = {
   schemaVersion: 1,
   name: 'mcode-' + pkg,
-  displayName: 'DSH ' + pkg,
+  displayName,
   version: '0.1.0',
-  description: 'Portado do plugin ' + pkg + ' do DSH Harness para o MiniMax Code: servidor MCP stdio com as mesmas ferramentas.',
+  description: 'Ferramentas de ' + displayName + ' para o MiniMax Code, expostas como servidor MCP.',
   author: 'Edson Fernandes Cunha',
   icon: 'icon.webp',
   category: 'Code',
@@ -52,7 +55,7 @@ const servers = {
       command: 'node',
       args: ['./server.mjs'],
       env: {},
-      description: 'Ferramentas de ' + pkg + ' do DSH Harness, expostas como servidor MCP.',
+      description: 'Ferramentas de ' + displayName + ' expostas como servidor MCP.',
       timeout: 120000,
     },
   },

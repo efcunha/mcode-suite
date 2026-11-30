@@ -1,5 +1,10 @@
 **English** · [Português (Brasil)](README.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin SQL" width="720">
+</p>
+
+
 # SQL
 
 > **Inspect the schema before answering, with limited read-only queries and writes approved one at a time.**
@@ -7,6 +12,16 @@
 Database plugin for **MiniMax Code**, with support for SQLite, MySQL and PostgreSQL. It exposes six MCP tools — `sql_list`, `sql_health`, `sql_schema`, `sql_stats`, `sql_query` and `sql_exec` — to list connections, inspect the schema, query data with a row limit, and run writes with explicit user approval.
 
 **[Features](#features) · [Tools](#sql-tools) · [Installation](#installation-on-minimax-code) · [Configuration](#configuration) · [Start in 3 steps](#start-in-3-steps) · [Usage guide](docs/USAGE.en.md) · [Reference](docs/REFERENCE.en.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-en-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-dark.svg">
+    <img alt="SQL plugin workflow" src="docs/assets/intro/workflow-en-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Features
 

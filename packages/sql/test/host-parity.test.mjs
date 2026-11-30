@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DshHost } from '../../../runtime/lib/host.js'
+import { PluginHost } from '../../../runtime/lib/host.js'
 import { apply } from '../lib/index.js'
 import { provideApprovalFallback } from '../lib/approval.js'
 
@@ -8,7 +8,7 @@ const EXPECTED = ['sql_list', 'sql_query', 'sql_exec', 'sql_schema', 'sql_stats'
 
 /** Host do runtime com o mesmo fallback de aprovacao usado pelo ponto de entrada MCP (src/mcp.ts). */
 function hostWithPlugin() {
-  const host = new DshHost({ cwd: process.cwd() })
+  const host = new PluginHost({ cwd: process.cwd() })
   provideApprovalFallback(host.ctx)
   apply(host.ctx, {})
   return host
@@ -46,7 +46,7 @@ test('o gate de aprovacao pede confirmacao apenas no sql_exec', async () => {
 })
 
 test('o sql_exec em modo somente leitura é negado na porta de entrada', async () => {
-  const host = new DshHost({ cwd: process.cwd() })
+  const host = new PluginHost({ cwd: process.cwd() })
   provideApprovalFallback(host.ctx)
   apply(host.ctx, { readOnly: true })
   const denied = await host.callTool('sql_exec', { sql: 'DELETE FROM items' })

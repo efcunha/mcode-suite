@@ -1,5 +1,10 @@
 **English** · [Português (Brasil)](README.md)
 
+<p align="center">
+  <img src="assets/cover.png" alt="Capa do plugin Code Security" width="720">
+</p>
+
+
 # Code Security
 
 > **Spot security problems in your changes, show the evidence, and close the loop by re-verifying the fix.**
@@ -9,6 +14,16 @@ workspace for injection, hardcoded secrets and weak cryptography, review the Git
 dependencies, keep a baseline, and export the result as SARIF or Markdown.
 
 **[Features](#features) · [Installing on MiniMax Code](#installing-on-minimax-code) · [How to use](#how-to-use) · [Configuration](#configuration) · [Full reference](docs/REFERENCE.en.md)**
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-mobile-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/assets/intro/workflow-en-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/intro/workflow-en-dark.svg">
+    <img alt="Code Security plugin workflow" src="docs/assets/intro/workflow-en-light.svg" width="1200">
+  </picture>
+</p>
+
+
 
 ## Features
 

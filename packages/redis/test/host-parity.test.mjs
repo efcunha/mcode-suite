@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DshHost } from '../../../runtime/lib/host.js'
+import { PluginHost } from '../../../runtime/lib/host.js'
 import { buildMcpTools } from '../../../runtime/lib/start.js'
 import { apply } from '../lib/index.js'
 import { redisToolKind } from '../lib/tools.js'
@@ -9,7 +9,7 @@ import { redisToolKind } from '../lib/tools.js'
  * Paridade com o host do MiniMax Code.
  *
  * O runtime compartilhado simula o host do DSH Harness: o apply() do plugin e' chamado tal e
- * qual e as ferramentas registradas viram ferramentas MCP. Aqui o apply() roda no DshHost de
+ * qual e as ferramentas registradas viram ferramentas MCP. Aqui o apply() roda no PluginHost de
  * verdade (runtime/src/host.ts, compilado pelo runner em runtime/lib) e o resultado e' conferido.
  *
  * `pool: { min: 0 }` mantem o plugin sem abrir conexoes: nenhum cliente e' criado, e o teste
@@ -35,7 +35,7 @@ const EXPECTED_TOOLS = [
 const CONFIG = { connections: [{ name: 'test' }], pool: { min: 0 } }
 
 async function withHost(fn) {
-  const host = new DshHost({ config: CONFIG })
+  const host = new PluginHost({ config: CONFIG })
   try {
     apply(host.ctx, CONFIG)
     await fn(host)
@@ -95,7 +95,7 @@ test('a classificacao do plugin separa leitura de escrita no schema MCP', async 
 })
 
 test('o host simulado nega a escrita destrutiva bloqueada por configuracao', async () => {
-  const host = new DshHost({ config: CONFIG })
+  const host = new PluginHost({ config: CONFIG })
   try {
     apply(host.ctx, CONFIG)
     const denied = await host.callTool('redis_del', { keys: ['k'] })

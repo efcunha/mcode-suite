@@ -1,13 +1,12 @@
 /**
- * Migra a configuracao do profile do DSH Harness para o formato do MiniMax Code.
+ * Importa a configuracao de conexoes de um profile para o formato do MiniMax Code.
  *
- * Le o cordis.patch.yml do profile desktop (somente leitura) e escreve
- * ~/.mcode-suite/<plugin>.json com as mesmas conexoes, portas e limites.
- * As senhas vao para o arquivo do usuario, fora do repositorio: o plugin le
- * a senha do ambiente (MCODESUITE_<PLUGIN>_PASSWORD_<NOME>) ou do proprio
- * arquivo de configuracao.
+ * Le o arquivo de patch de um profile (o que o host antigo gerava) e escreve
+ * ~/.mcode-suite/<plugin>.json com as mesmas conexoes, portas e limites. As
+ * senhas vao para o arquivo do usuario, fora do repositorio, e nunca sao
+ * impressas.
  *
- * Uso: node scripts/migrate-dsh-profile.mjs [--profile desktop]
+ * Uso: node scripts/migrate-profile-config.mjs --profile <caminho-do-patch>
  */
 import fs from 'node:fs/promises'
 import os from 'node:os'
@@ -17,12 +16,22 @@ import YAML from 'yaml'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
-const profile = args.includes('--profile') ? args[args.indexOf('--profile') + 1] : 'desktop'
-const profilePath = path.join(os.homedir(), '.dsh', 'profiles', profile, 'cordis.patch.yml')
+
+function argValue(flag, fallback) {
+  const index = args.indexOf(flag)
+  return index >= 0 && index + 1 < args.length ? args[index + 1] : fallback
+}
+
+const profilePath = argValue('--profile', '')
+if (profilePath === '') {
+  console.error('uso: node scripts/migrate-profile-config.mjs --profile <caminho-do-patch>')
+  process.exit(1)
+}
+
 const targetHome = process.env.MCODESUITE_HOME ?? path.join(os.homedir(), '.mcode-suite')
 
 if (!await fs.stat(profilePath).catch(() => null)) {
-  console.error('profile do DSH nao encontrado: ' + profilePath)
+  console.error('arquivo de profile nao encontrado: ' + profilePath)
   process.exit(1)
 }
 
