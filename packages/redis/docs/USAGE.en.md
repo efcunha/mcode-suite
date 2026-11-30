@@ -1,4 +1,6 @@
 # Usage guide — mcode-redis
+**English** · [Português (Brasil)](docs/USAGE.md)
+
 
 This guide covers day-to-day use of the Redis plugin for **MiniMax Code**.
 

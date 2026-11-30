@@ -1,4 +1,6 @@
 # Referência completa — mcode-redis
+**Português (Brasil)** · [English](docs/REFERENCE.en.md)
+
 
 - [Instalação no MiniMax Code](#instalação-no-minimax-code)
 - [1. Superfície da ferramenta](#1-superfície-da-ferramenta)

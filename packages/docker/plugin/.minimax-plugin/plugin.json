@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "mcode-docker",
   "displayName": "Docker",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Ferramentas de gerenciamento de containers: lista containers e imagens, lê logs, inspeciona, executa comandos sob aprovação e controla o ciclo de vida.",
   "author": "Edson Fernandes Cunha",
   "icon": "icon.webp",
@@ -17,6 +17,7 @@
     "servers.mcp.json"
   ],
   "skills": [
-    "skills/docker/SKILL.md"
+    "skills/docker/SKILL.md",
+    "skills/docker-en/SKILL.md"
   ]
 }

@@ -1,4 +1,6 @@
 # Guia de segurança de código
+**Português (Brasil)** · [English](docs/USAGE.en.md)
+
 
 [Visão geral](../README.md) · [Referência completa](REFERENCE.pt-BR.md) · [Registro de alterações](../CHANGELOG.md)
 

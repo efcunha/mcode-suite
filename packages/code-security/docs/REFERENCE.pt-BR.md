@@ -1,6 +1,8 @@
 > Referência completa do plugin de segurança de código do MiniMax Code: instalação, configuração, ferramentas, limites e diagnóstico de erros. O [guia de uso](USAGE.md) traz o passo a passo; este documento lista cada campo e parâmetro.
 
 # mcode-code-security
+**Português (Brasil)** · [English](docs/REFERENCE.en.md)
+
 
 Inspecione código e alterações do Git a partir do MiniMax Code, revise as evidências dos
 achados e verifique as correções. As regras embutidas rodam localmente e podem ser

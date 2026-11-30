@@ -21,7 +21,7 @@ test('o manifesto do MiniMax Plugin tem os campos obrigatorios', () => {
   for (const query of manifest.exampleQueries) assert.ok(query.trim().length > 0)
   assert.deepEqual(manifest.apps, [])
   assert.deepEqual(manifest.mcpServers, ['servers.mcp.json'])
-  assert.deepEqual(manifest.skills, ['skills/code-security/SKILL.md'])
+  assert.deepEqual(manifest.skills, ['skills/code-security/SKILL.md', 'skills/code-security-en/SKILL.md'])
 })
 
 test('o manifesto aponta para arquivos que existem no pacote', () => {

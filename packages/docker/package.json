@@ -1,6 +1,6 @@
 {
   "name": "mcode-docker",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "Gerenciamento de containers: inspecao de containers e imagens, diagnostico por logs, execucao sob controle e aprovacao do usuario, com suporte a engine remoto por SSH.",

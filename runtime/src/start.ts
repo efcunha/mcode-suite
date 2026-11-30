@@ -97,9 +97,10 @@ export function startPlugin(options: StartOptions): void {
         return {
           content: [{
             type: 'text',
-            text: 'CONFIRMACAO NECESSARIA — a operacao exige aprovacao do usuario.\n\n'
-              + (result.reason ?? 'Sem descricao do motivo.') + '\n\n'
-              + 'Peca ao usuario para confirmar. Se ele confirmar, chame a mesma ferramenta de novo com confirm=true.',
+            text: 'CONFIRMACAO NECESSARIA / CONFIRMATION REQUIRED\n'
+              + (result.reason ?? 'Sem descricao do motivo / no reason given.') + '\n\n'
+              + 'Peca ao usuario para confirmar e chame a mesma ferramenta de novo com confirm=true.\n'
+              + 'Ask the user to confirm and call the same tool again with confirm=true.',
           }],
           isError: false,
         }

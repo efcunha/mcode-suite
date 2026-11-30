@@ -1,4 +1,6 @@
 # Full reference — mcode-redis
+**English** · [Português (Brasil)](docs/REFERENCE.pt-BR.md)
+
 
 - [Installing on MiniMax Code](#installing-on-minimax-code)
 - [1. Tool surface](#1-tool-surface)

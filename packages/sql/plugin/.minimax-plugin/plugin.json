@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "mcode-sql",
   "displayName": "SQL",
-  "version": "0.9.6-ptbr.1",
+  "version": "0.1.2",
   "description": "Acesso a bancos SQLite, MySQL e PostgreSQL: inspeção de esquema, consultas somente leitura com limite de linhas e escritas sob confirmação do usuário.",
   "author": "Edson Fernandes Cunha",
   "icon": "icon.webp",
@@ -17,6 +17,7 @@
     "servers.mcp.json"
   ],
   "skills": [
-    "skills/sql/SKILL.md"
+    "skills/sql/SKILL.md",
+    "skills/sql-en/SKILL.md"
   ]
 }

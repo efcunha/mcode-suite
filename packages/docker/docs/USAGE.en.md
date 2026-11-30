@@ -1,4 +1,6 @@
 # Docker plugin usage guide
+**English** · [Português (Brasil)](docs/USAGE.md)
+
 
 [Overview](../README.en.md) · [Full reference](REFERENCE.en.md) · [Changelog](../CHANGELOG.md)
 

@@ -1,3 +1,5 @@
+Português (Brasil) · [English](README.en.md)
+
 <p align="center">
   <img src="assets/logo-cloudpilot.png" alt="CloudPilot" width="720">
 </p>

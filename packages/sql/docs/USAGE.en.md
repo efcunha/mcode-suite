@@ -1,4 +1,6 @@
 # SQL plugin usage guide
+**English** · [Português (Brasil)](docs/USAGE.md)
+
 
 [Overview](../README.en.md) · [Full reference](REFERENCE.en.md) · [Plugin skill](../plugin/skills/sql/SKILL.md) · [Release notes](../CHANGELOG.md) · [Português (Brasil)](USAGE.md)
 

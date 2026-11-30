@@ -1,6 +1,8 @@
 > Full reference for the MiniMax Code code security plugin: installation, configuration, tools, limits and troubleshooting. The [usage guide](USAGE.en.md) has the step by step; this document lists every field and parameter.
 
 # mcode-code-security
+**English** · [Português (Brasil)](docs/REFERENCE.pt-BR.md)
+
 
 Inspect code and Git changes from MiniMax Code, review finding evidence and verify fixes.
 Built-in rules run locally and can be complemented by Semgrep, Betterleaks and OSV, with

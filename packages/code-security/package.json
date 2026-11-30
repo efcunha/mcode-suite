@@ -1,6 +1,6 @@
 {
   "name": "mcode-code-security",
-  "version": "0.10.5",
+  "version": "0.1.2",
   "description": "Estacao de trabalho de seguranca de codigo: varredura estatica local, revisao de alteracoes do Git, auditoria de dependencias e revalidacao de correcoes.",
   "private": true,
   "type": "module",

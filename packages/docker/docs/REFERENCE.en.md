@@ -1,4 +1,6 @@
 # Docker — full reference
+**English** · [Português (Brasil)](docs/REFERENCE.pt-BR.md)
+
 
 > Technical reference for the `mcode-docker` MiniMax Code plugin. The landing page ([README](../README.en.md)) covers outcomes, installation and workflows; parameters, limits, approval rules and error diagnosis live here.
 

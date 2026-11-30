@@ -1,3 +1,5 @@
+Português (Brasil) · [English](PORTING.en.md)
+
 # Contrato de portabilidade
 
 Este documento e' o contrato da porta. Quem portar um plugin precisa seguir exatamente

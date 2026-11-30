@@ -1,6 +1,6 @@
 {
   "name": "mcode-sql",
-  "version": "0.9.6-ptbr.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Acesso a bancos SQLite, MySQL e PostgreSQL: inspecao de esquema, consultas somente leitura com limite de linhas e escritas sob aprovacao do usuario.",
   "type": "module",

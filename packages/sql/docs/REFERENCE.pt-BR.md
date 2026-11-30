@@ -1,6 +1,8 @@
 > Referência completa do plugin SQL do MiniMax Code: parâmetros das ferramentas, campos de configuração, limites, mecânicas de segurança e catálogo de erros.
 
 # SQL — referência
+**Português (Brasil)** · [English](docs/REFERENCE.en.md)
+
 
 [Português (Brasil)](./REFERENCE.pt-BR.md) · [English](./REFERENCE.en.md) · [Visão geral](../README.md) · [Guia de uso](USAGE.md)
 

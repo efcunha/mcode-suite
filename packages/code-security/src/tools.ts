@@ -44,7 +44,7 @@ const SEVERITY_ORDER: Record<Severity, number> = { critical: 4, high: 3, medium:
  * abaixo mantem o relatorio SARIF identificavel. package-version.test.mjs garante que
  * os dois valores nao se desincronizem.
  */
-export const PACKAGE_VERSION_FALLBACK = '0.10.5'
+export const PACKAGE_VERSION_FALLBACK = '0.1.2'
 
 export function readPackageVersion(): string {
   try {

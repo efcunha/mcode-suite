@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "mcode-code-security",
   "displayName": "Code Security",
-  "version": "0.10.5",
+  "version": "0.1.2",
   "description": "Revisão de segurança de código: varre o workspace em busca de injeção, segredos e criptografia fraca, revisa o diff do Git, audita dependências e revalida correções.",
   "author": "Edson Fernandes Cunha",
   "icon": "icon.webp",
@@ -17,6 +17,7 @@
     "servers.mcp.json"
   ],
   "skills": [
-    "skills/code-security/SKILL.md"
+    "skills/code-security/SKILL.md",
+    "skills/code-security-en/SKILL.md"
   ]
 }
