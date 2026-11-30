@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Redis",
+    "description": "Read and write Redis keys with a bounded pool, a distributed lock with automatic renewal, safe cursor-based scanning, and approval before every write."
+  }
+}

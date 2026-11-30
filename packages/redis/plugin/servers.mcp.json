@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "mcode-redis": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server.mjs"
+      ],
+      "env": {},
+      "description": "Ferramentas de redis do DSH Harness, expostas como servidor MCP.",
+      "timeout": 120000
+    }
+  }
+}

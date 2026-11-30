@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "mcode-redis",
+  "displayName": "DSH redis",
+  "version": "0.1.0",
+  "description": "Cache e datastore Redis para o MiniMax Code: treze ferramentas de leitura, escrita e lock distribuído, com pool de conexões limitado, codec de valores e aprovação de escrita.",
+  "author": "Edson Fernandes Cunha",
+  "icon": "icon.webp",
+  "category": "Code",
+  "exampleQueries": [
+    "Quais conexões Redis estão configuradas e como está a saúde de cada uma?",
+    "Leia a chave usuario:42 no Redis e me mostre o valor já decodificado.",
+    "Adquira um lock distribuído na chave relatorio:geracao com TTL de 30 segundos."
+  ],
+  "apps": [],
+  "mcpServers": [
+    "servers.mcp.json"
+  ],
+  "skills": [
+    "skills/redis/SKILL.md"
+  ]
+}
