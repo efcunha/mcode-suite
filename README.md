@@ -87,3 +87,41 @@ Senhas podem vir do ambiente (`MCODESUITE_SQL_PASSWORD_<NOME>`,
 
 O codigo vem de `D:\Projetos\dsh-suite` (repositorio do autor dos plugins). O
 `scripts/copy-from-dsh.ps1` refaz a copia de forma reproduzivel, sem escrever na origem.
+
+## Estado verificado (2026-11-30)
+
+| Checagem | Resultado |
+| :-- | :-- |
+| Testes herdados dos 4 plugins | 573 testes, 555 passam, 0 falha (18 pulados por dependencia externa) |
+| Type-check | `npm run typecheck` verde (runtime + 4 pacotes) |
+| Build dos pacotes | sql 1,8 MiB · redis 514 KiB · docker 58 KiB · code-security 2,3 MiB |
+| Conformidade MiniMax Plugin V1 | 4/4 OK (limites, manifesto, icone, MCP, Skills) |
+| Pacote instalado (fora do repo, sem package.json pai) | 4/4 sobem e listam as ferramentas |
+| Teste funcional | sql grava e le em SQLite de verdade · code-security acha o segredo plantado · redis e docker devolvem erro tratavel sem cair |
+| Reconhecimento no Desktop | 4/4 como plugin local, habilitado |
+| `dsh-suite` | nao alterado (leitura apenas) |
+
+O `dsh-suite` continua com alteracoes nao commitadas que **nao** sao desta porta: sao a
+regeneracao da marca (icones, capas e banners) feita em outra sessao as 13:30.
+
+## Onde as ferramentas aparecem
+
+Depois que o Desktop reconhece o plugin, os servidores MCP entram no catalogo de
+ferramentas da sessao seguinte. Nesta sessao (que comecou antes da instalacao) as
+ferramentas ainda nao aparecem no catalogo, mas os quatro servidores respondem
+initialize e tools/list, como o `scripts/verify-install.mjs` prova.
+
+## Aprovacao: como o DSH vira MCP
+
+O gate do host do DSH e' o waterfall `tools/pre-execute`. O runtime novo o
+executa antes de qualquer ferramenta:
+
+- `deny` (somente leitura, ferramenta destrutiva bloqueada, conexao inexistente)
+  vira erro na chamada e nada executa;
+- `ask` (escrita no SQL, escrita no Redis, `docker_exec`, `docker_manage`
+  destrutivo, `secure_policy_set`, `secure_baseline`, `secure_export`)
+  vira o texto de confirmacao: a ferramenta so roda quando o agente pergunta ao
+  usuario e repete a chamada com `confirm: true`.
+
+As ferramentas sujeitas a aprovacao recebem `confirm` no schema MCP; as de
+leitura nao recebem.
