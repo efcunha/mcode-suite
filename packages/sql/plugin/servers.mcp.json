@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "mcode-sql": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server.mjs"
+      ],
+      "env": {},
+      "description": "Ferramentas de sql do DSH Harness, expostas como servidor MCP.",
+      "timeout": 120000
+    }
+  }
+}

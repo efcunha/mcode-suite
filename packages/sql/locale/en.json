@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Banco de dados",
+    "description": "Inspecione esquemas, execute consultas com limite de linhas, colete estatísticas de tabelas e faça gravações com aprovação em SQLite, MySQL e PostgreSQL."
+  }
+}

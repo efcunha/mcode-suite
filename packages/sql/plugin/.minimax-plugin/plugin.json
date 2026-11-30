@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "mcode-sql",
+  "displayName": "DSH sql",
+  "version": "0.9.6-ptbr.1",
+  "description": "Acesso a bancos SQLite, MySQL e PostgreSQL: inspeção de esquema, consultas somente leitura com limite de linhas e escritas sob confirmação do usuário.",
+  "author": "Edson Fernandes Cunha",
+  "icon": "icon.webp",
+  "category": "Code",
+  "exampleQueries": [
+    "Quais conexões de banco estão configuradas e quais tabelas existem na conexão prod?",
+    "Rode um SELECT na tabela orders com no máximo 50 linhas e me devolva o resultado em CSV.",
+    "Inspecione o schema da tabela invoices: colunas, índices e chaves estrangeiras."
+  ],
+  "apps": [],
+  "mcpServers": [
+    "servers.mcp.json"
+  ],
+  "skills": [
+    "skills/sql/SKILL.md"
+  ]
+}
