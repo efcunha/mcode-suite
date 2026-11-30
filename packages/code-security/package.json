@@ -1,0 +1,82 @@
+{
+  "name": "mcode-code-security",
+  "version": "0.10.5",
+  "description": "Estação de trabalho de segurança de código do DeepSeek Harness: varredura estática local, revisão de alterações do Git, auditoria de dependências e revalidação de correções. Exibe a nota de segurança, a telemetria e a evidência de cada achado, e varre código dentro de contêineres remotos por SSH.",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/plugin-icon.webp"
+  },
+  "files": [
+    "lib",
+    "rules",
+    "README.md",
+    "README.en.md",
+    "docs",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "assets/plugin-icon.webp",
+    "locale"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test \"test/*.test.mjs\""
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "security",
+    "code-review",
+    "sast",
+    "secrets",
+    "owasp",
+    "deepseek",
+    "ai-agent",
+    "code-security",
+    "secret-scanning",
+    "semgrep",
+    "osv",
+    "mcp",
+    "minimax-code",
+    "segurança-de-código",
+    "varredura-de-vulnerabilidades"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^24.0.0",
+    "@types/proper-lockfile": "4.1.4",
+    "fflate": "0.8.3",
+    "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/STARDUSTLC666/dsh-code-security.git"
+  },
+  "bugs": {
+    "url": "https://github.com/STARDUSTLC666/dsh-code-security/issues"
+  },
+  "homepage": "https://github.com/STARDUSTLC666/dsh-code-security#readme",
+  "author": "stardustlc",
+  "dependencies": {
+    "@babel/parser": "7.29.9",
+    "@babel/traverse": "7.29.10",
+    "@babel/types": "7.29.8",
+    "proper-lockfile": "4.1.2",
+    "smol-toml": "1.9.1"
+  },
+  "icon": "./assets/plugin-icon.webp"
+}

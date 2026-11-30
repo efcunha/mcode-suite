@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "exclude": [],
+  "ignore": [
+    {
+      "ruleId": "SEC-001",
+      "file": "test/**",
+      "reason": "Amostra de vulnerabilidade intencional do próprio scanner de segurança"
+    },
+    {
+      "ruleId": "SEC-301",
+      "file": "test/**",
+      "reason": "Amostra de vulnerabilidade intencional do próprio scanner de segurança"
+    },
+    {
+      "ruleId": "SEC-501",
+      "file": "test/**",
+      "reason": "Amostra de vulnerabilidade intencional do próprio scanner de segurança"
+    }
+  ],
+  "failOn": "high"
+}

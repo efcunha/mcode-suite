@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "mcode-code-security": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server.mjs"
+      ],
+      "env": {},
+      "description": "Ferramentas de code-security do DSH Harness, expostas como servidor MCP.",
+      "timeout": 120000
+    }
+  }
+}

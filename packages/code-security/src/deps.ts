@@ -1,0 +1,144 @@
+/** Offline manifest inventory. Parsing/coverage failures are explicit, never a clean audit. */
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { parse as parseToml } from 'smol-toml'
+import { DEFAULT_EXCLUDE_DIRS } from './config.js'
+import { redactText } from './privacy.js'
+import { policyExcludesDir, type SecurePolicy } from './policy.js'
+import { boundedFile } from './workspace.js'
+
+export interface DependencyEntry {
+  name: string; spec: string
+  manager: 'npm' | 'pypi' | 'go' | 'cargo' | 'composer' | 'ruby'
+  file: string; kind: 'runtime' | 'dev' | 'peer' | 'optional' | 'unknown'
+  risk: 'exact' | 'range' | 'unpinned' | 'git' | 'local' | 'wildcard'; note: string
+}
+export interface DepsScanResult {
+  root: string; filesScanned: number; filesSkipped: number; dependencies: DependencyEntry[]
+  riskyCount: number; warnings: string[]; complete: boolean
+  lockfiles: string[]
+}
+const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'uv.lock', 'poetry.lock', 'Pipfile.lock', 'pdm.lock', 'pylock.toml', 'Cargo.lock', 'composer.lock', 'Gemfile.lock', 'go.mod', 'requirements.txt', 'pom.xml']
+const MANIFESTS = ['package.json', 'requirements.txt', 'pyproject.toml', 'go.mod', 'Cargo.toml', 'composer.json', 'Gemfile']
+const record = (value: unknown): Record<string, any> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {}
+
+function riskOfSpec(spec: string): Pick<DependencyEntry, 'risk' | 'note'> {
+  const s = spec.trim()
+  if (!s) return { risk: 'unpinned', note: 'Sem restrição de versão declarada' }
+  if (/^(?:file|link|workspace|path):/i.test(s)) return { risk: 'local', note: 'Dependência local ou do workspace' }
+  if (/^(?:https?|git|github:)/i.test(s)) return /#[a-f0-9]{7,40}$/i.test(s) ? { risk: 'exact', note: 'Commit do Git fixado' } : { risk: 'git', note: 'Fonte externa sem commit do Git fixado' }
+  if (s === '*' || /^latest$/i.test(s) || /(?:^|\.)[x*](?:\.|$)/i.test(s)) return { risk: 'wildcard', note: 'Versão flutuante' }
+  if (/^(?:==)?v?\d+(?:\.\d+)+(?:[-+][\w.-]+)?$/.test(s)) return { risk: 'exact', note: '' }
+  if (/[<>=~^]/.test(s) || s.includes('||')) return { risk: 'range', note: '' }
+  return { risk: 'unpinned', note: 'Não foi possível reconhecer uma versão fixada' }
+}
+
+export async function scanDeps(root: string, options: { maxFiles?: number; maxFileBytes?: number; signal?: AbortSignal; policy?: SecurePolicy; workspaceRoot?: string; onDocument?: (document: { file: string; text: string }) => void } = {}): Promise<DepsScanResult> {
+  const dependencies: DependencyEntry[] = [], warnings: string[] = []
+  const lockfiles: string[] = []
+  let workspaceRoot = options.workspaceRoot
+  let filesScanned = 0, filesSkipped = 0, visited = 0, complete = true
+  const warn = (text: string) => { complete = false; if (warnings.length < 100) warnings.push(text) }
+  function add(name: string, rawSpec: string, manager: DependencyEntry['manager'], file: string, kind: DependencyEntry['kind']) {
+    dependencies.push({ name: redactText(name), spec: redactText(rawSpec), manager, file, kind, ...riskOfSpec(rawSpec) })
+  }
+  function table(value: unknown, manager: DependencyEntry['manager'], file: string, kind: DependencyEntry['kind']) {
+    if (value === undefined) return
+    if (!value || typeof value !== 'object' || Array.isArray(value)) { warn(file + ' tem uma tabela de dependências com formato inválido'); return }
+    for (const [name, valueSpec] of Object.entries(record(value))) {
+      if (typeof valueSpec !== 'string' && (!valueSpec || typeof valueSpec !== 'object' || Array.isArray(valueSpec))) { warn(file + ' contém uma declaração de dependência inválida'); continue }
+      const obj = record(valueSpec)
+      const spec = typeof valueSpec === 'string' ? valueSpec : typeof obj.git === 'string' ? obj.git + (typeof obj.rev === 'string' ? '#' + obj.rev : '') : typeof obj.path === 'string' ? 'path:' + obj.path : typeof obj.version === 'string' ? obj.version : ''
+      add(name, spec, manager, file, kind)
+    }
+  }
+  function requirement(value: unknown, file: string, kind: DependencyEntry['kind']) {
+    if (typeof value !== 'string') { warn(file + ' contém uma referência a grupo de dependências ainda não expandida'); return }
+    const match = /^\s*([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?\s*(.*)$/.exec(value)
+    if (!match) { warn(file + ' tem dependências Python não reconhecidas'); return }
+    add(match[1]!, match[2]!.split(';', 1)[0]!.trim().replace(/^@\s*/, ''), 'pypi', file, kind)
+  }
+  function pyproject(text: string, file: string) {
+    const doc = parseToml(text), project = record(doc.project)
+    if (project.dependencies !== undefined && !Array.isArray(project.dependencies)) throw new Error('invalid dependencies')
+    for (const item of project.dependencies ?? []) requirement(item, file, 'runtime')
+    for (const items of Object.values(record(project['optional-dependencies']))) {
+      if (!Array.isArray(items)) { warn(file + ' tem dependências opcionais que não formam um array'); continue }
+      items.forEach(item => requirement(item, file, 'optional'))
+    }
+    for (const items of Object.values(record(doc['dependency-groups']))) {
+      if (!Array.isArray(items)) { warn(file + ' tem grupos de dependências que não formam um array'); continue }
+      items.forEach(item => requirement(item, file, 'dev'))
+    }
+    const poetry = record(record(doc.tool).poetry)
+    const poetryTable = (value: unknown, kind: DependencyEntry['kind']) => table(Object.fromEntries(Object.entries(record(value)).filter(([name]) => name !== 'python')), 'pypi', file, kind)
+    poetryTable(poetry.dependencies, 'runtime'); poetryTable(poetry['dev-dependencies'], 'dev')
+    for (const group of Object.values(record(poetry.group))) poetryTable(record(group).dependencies, 'dev')
+    if (Array.isArray(project.dynamic) && project.dynamic.includes('dependencies')) warn(file + ' declara dependencies dinamicamente; o código do projeto não foi executado para ler o valor')
+  }
+  function parse(text: string, base: string, file: string) {
+    if (base === 'package.json' || base === 'composer.json') {
+      const pkg = JSON.parse(text)
+      if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('invalid manifest')
+      if (base === 'package.json') for (const [field, kind] of [['dependencies', 'runtime'], ['devDependencies', 'dev'], ['peerDependencies', 'peer'], ['optionalDependencies', 'optional']] as const) table(pkg[field], 'npm', file, kind)
+      else { table(pkg.require, 'composer', file, 'runtime'); table(pkg['require-dev'], 'composer', file, 'dev') }
+    } else if (base === 'pyproject.toml') pyproject(text, file)
+    else if (base === 'requirements.txt') for (const line of text.split(/\r?\n/)) {
+      const item = line.trim(); if (!item || item.startsWith('#')) continue
+      if (item.startsWith('-')) { warn(file + ' contém arquivos externos/opções de instalação; não foram analisados'); continue }
+      requirement(item.split(/\s+#/, 1)[0], file, 'runtime')
+    } else if (base === 'Cargo.toml') {
+      const doc = parseToml(text)
+      const cargo = (value: unknown) => { const obj = record(value); for (const [field, kind] of [['dependencies', 'runtime'], ['dev-dependencies', 'dev'], ['build-dependencies', 'dev']] as const) table(obj[field], 'cargo', file, kind) }
+      cargo(doc); cargo(record(doc.workspace)); Object.values(record(doc.target)).forEach(cargo)
+    } else if (base === 'go.mod') {
+      for (const m of text.matchAll(/^\s*(?:require\s+)?([A-Za-z0-9_.\/-]+)\s+(v[0-9][^\s]*)/gm)) add(m[1]!, m[2]!, 'go', file, 'runtime')
+      if (/^\s*replace\s/m.test(text)) warn(file + ' contém replace; o manifesto não representa o grafo final resolvido')
+    } else for (const m of text.matchAll(/^\s*gem\s+['"]([^'"]+)['"]\s*(?:,\s*['"]([^'"]*)['"]\s*)?/gm)) add(m[1]!, m[2] ?? '', 'ruby', file, 'runtime')
+  }
+  async function visit(absolute: string, rel: string): Promise<void> {
+    options.signal?.throwIfAborted()
+    if (++visited > 100000 || filesScanned >= (options.maxFiles ?? 5000)) { warn('O limite de quantidade da varredura foi atingido'); return }
+    if (rel.split('/').some(p => DEFAULT_EXCLUDE_DIRS.includes(p)) || options.policy && policyExcludesDir(options.policy, rel)) { filesSkipped++; return }
+    let stat
+    try { stat = await fs.lstat(absolute) } catch { filesSkipped++; warn('Não foi possível ler ' + rel); return }
+    if (stat.isSymbolicLink()) { filesSkipped++; if (absolute === path.resolve(root)) warn('O alvo é um link; o conteúdo do link não foi lido'); return }
+    if (!workspaceRoot) {
+      try { workspaceRoot = await fs.realpath(root) }
+      catch { options.signal?.throwIfAborted(); filesSkipped++; warn('Não foi possível ler ' + rel); return }
+    }
+    if (stat.isDirectory()) {
+      let directory
+      try {
+        directory = await fs.opendir(absolute)
+        for await (const entry of directory) {
+          if (visited > 100000 || filesScanned >= (options.maxFiles ?? 5000)) { warn('O limite de quantidade da varredura foi atingido'); break }
+          await visit(path.join(absolute, entry.name), rel ? rel + '/' + entry.name : entry.name)
+        }
+      } catch { options.signal?.throwIfAborted(); warn('Não foi possível percorrer ' + rel) }
+      finally { await directory?.close().catch(() => {}) }
+      return
+    }
+    if (!stat.isFile() || !MANIFESTS.includes(path.basename(absolute)) && !LOCKFILES.includes(path.basename(absolute))) return
+    if (stat.size > (options.maxFileBytes ?? 2 * 1024 * 1024)) { filesSkipped++; warn(rel + ' excede o limite de tamanho de arquivo'); return }
+    const file = rel || path.basename(absolute)
+    let text: string
+    try {
+      text = (await boundedFile(absolute, options.maxFileBytes ?? 2 * 1024 * 1024, options.signal, stat, workspaceRoot)).toString('utf8')
+    }
+    catch (error) {
+      options.signal?.throwIfAborted()
+      filesSkipped++
+      const code = (error as NodeJS.ErrnoException).code
+      warn(code === 'SCAN_FILE_CHANGED' || code === 'SCAN_FILE_OUTSIDE_WORKSPACE' ? file + ' mudou durante a varredura ou saiu do workspace; não foi lido' : 'Não foi possível ler ' + file + '; este arquivo não é considerado seguro')
+      return
+    }
+    filesScanned++
+    try {
+      if (LOCKFILES.includes(path.basename(absolute))) { lockfiles.push(file); options.onDocument?.({ file, text }) }
+      if (MANIFESTS.includes(path.basename(absolute))) parse(text, path.basename(absolute), file)
+    } catch { options.signal?.throwIfAborted(); warn('Não foi possível analisar ' + file + ': manifesto com formato inválido; este arquivo não é considerado seguro') }
+  }
+  await visit(path.resolve(root), '')
+  return { root, filesScanned, filesSkipped, dependencies, riskyCount: dependencies.filter(item => !['exact', 'range'].includes(item.risk)).length, warnings, complete, lockfiles }
+}
