@@ -134,3 +134,19 @@ Depois que o Desktop reconhece o plugin, os servidores MCP entram no catalogo de
 ferramentas. Para pegar uma versao nova do pacote em uma sessao aberta, reinicie o
 servidor MCP do plugin (o Desktop o sobe de novo) - foi assim que a configuracao e o
 build novos passaram a valer no meio desta sessao.
+
+## O que ainda cita o ambiente de origem
+
+Nada disso chega ao usuario - nem no Desktop, nem nas saidas das ferramentas, nem nas
+Skills, nem na documentacao de uso. Fica so no historico e na procedencia:
+
+| Onde | O que e |
+| :-- | :-- |
+| `package.json` (`repository`, `bugs`, `homepage`) | URL do repositorio de onde o codigo veio |
+| `CHANGELOG.md` de cada pacote | registro de versoes do upstream |
+| `src/config.ts` (redis, sql, docker) | fallback das variaveis de ambiente legadas (`DSH_*_PASSWORD_*`), que segue valendo e e' invisivel |
+| `src/web.ts` (sql, redis) | identificadores de protocolo do painel de configuracoes do host original: o painel nao existe aqui, entao o codigo e' inerte |
+
+A documentacao de validacao do upstream (VALIDATION e afins) e o guia do painel de
+workspaces foram removidos da porta; continuam no repositorio de origem, que nao e'
+alterado.
