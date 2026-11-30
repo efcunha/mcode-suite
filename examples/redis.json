@@ -1,0 +1,17 @@
+{
+  "readOnly": false,
+  "writeApproval": true,
+  "tools": {
+    "enabled": true,
+    "allowDestructive": false
+  },
+  "connections": [
+    {
+      "name": "default",
+      "host": "127.0.0.1",
+      "port": 6379,
+      "db": 0,
+      "keyPrefix": "mcode:"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ const servers = {
     ['mcode-' + pkg]: {
       type: 'stdio',
       command: 'node',
-      args: ['./server.js'],
+      args: ['./server.mjs'],
       env: {},
       description: 'Ferramentas de ' + pkg + ' do DSH Harness, expostas como servidor MCP.',
       timeout: 120000,

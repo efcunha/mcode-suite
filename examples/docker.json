@@ -1,0 +1,12 @@
+{
+  "dockerPath": "docker",
+  "timeoutMs": 60000,
+  "graceMs": 15000,
+  "execApproval": true,
+  "manageApproval": true,
+  "remote": true,
+  "remoteHost": "admin@86.48.21.112",
+  "remoteKeyPath": "C:\\Users\\ECUNHA\\.ssh\\id_ed25519_contabo",
+  "remoteBinary": "podman",
+  "remoteCommand": ["sudo", "-n", "stackctl", "shell", "--"]
+}

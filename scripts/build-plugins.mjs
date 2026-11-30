@@ -37,7 +37,7 @@ for (const pkg of packages) {
     await copyDir(templateDir, outDir)
     const result = await build({
       entryPoints: [path.join(root, 'packages', pkg, 'src', 'mcp.ts')],
-      outfile: path.join(outDir, 'server.js'),
+      outfile: path.join(outDir, 'server.mjs'),
       bundle: true,
       platform: 'node',
       format: 'esm',

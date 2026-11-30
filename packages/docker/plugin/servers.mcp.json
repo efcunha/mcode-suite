@@ -5,7 +5,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "./server.js"
+        "./server.mjs"
       ],
       "env": {},
       "description": "Ferramentas de docker do DSH Harness, expostas como servidor MCP.",

@@ -1,0 +1,8 @@
+{
+  "engines": ["builtin"],
+  "enginePaths": {},
+  "engineTimeoutMs": 60000,
+  "maxFiles": 5000,
+  "maxFileBytes": 2097152,
+  "stateDirRelative": ".mcode-suite/security-state"
+}

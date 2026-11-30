@@ -38,7 +38,7 @@ test('o descritor do servidor MCP usa transporte stdio', () => {
   assert.ok(server)
   assert.equal(server.type, 'stdio')
   assert.equal(server.command, 'node')
-  assert.deepEqual(server.args, ['./server.js'])
+  assert.deepEqual(server.args, ['./server.mjs'])
 })
 
 test('o pacote nao carrega o servico de atualizacao do DSH', () => {

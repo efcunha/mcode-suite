@@ -1,0 +1,29 @@
+{
+  "readOnly": false,
+  "writeApproval": true,
+  "maxRows": 500,
+  "connections": [
+    {
+      "name": "local-sqlite",
+      "engine": "sqlite",
+      "file": "D:/Projetos/app/data/app.db"
+    },
+    {
+      "name": "homologacao",
+      "engine": "postgres",
+      "host": "127.0.0.1",
+      "port": 5432,
+      "database": "cloudpilot",
+      "user": "cloudpilot",
+      "readOnly": true
+    },
+    {
+      "name": "mysql-dev",
+      "engine": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "database": "app",
+      "user": "app"
+    }
+  ]
+}
