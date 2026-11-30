@@ -50,7 +50,7 @@ function compileParameters(spec: Record<string, any>): { type: 'object'; propert
     if (typeof prop?.description === 'string') node.description = prop.description
     if (Array.isArray(prop?.enum)) node.enum = prop.enum
     if (prop?.items !== undefined && typeof prop.items === 'object' && prop.items !== null && !Array.isArray(prop.items)) node.items = prop.items
-    // O host @deepseek-ai/dsh-tools aceita apenas um subconjunto restrito de JSON Schema e não emitimos palavras-chave como minimum / maximum (o validador de parâmetros aplica o intervalo em tempo de execução).
+    // O host aceita apenas um subconjunto restrito de JSON Schema e não emitimos palavras-chave como minimum / maximum (o validador de parâmetros aplica o intervalo em tempo de execução).
     properties[key] = node
   }
   return { type: 'object', properties, ...(required.length > 0 ? { required } : {}) }

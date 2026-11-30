@@ -1,55 +1,62 @@
 # mcode-suite
 
-Porta dos plugins do [DSH Harness](https://github.com/DeepSeek-Harness) para o
-**MiniMax Code**: cada plugin do `dsh-suite` vira um pacote MiniMax Plugin com um
-servidor MCP stdio e uma Skill de uso.
+Quatro plugins de infraestrutura rodando como **plugins locais do MiniMax Code**: SQL,
+Redis, Docker e Code Security. Cada um e' um pacote MiniMax Plugin com um servidor MCP
+stdio e uma Skill de uso.
 
-O repositorio de origem (`D:\Projetos\dsh-suite`) **nao e' alterado**: o codigo e'
-copiado para ca e o que muda e' a camada de execucao.
+O codigo de negocio veio do `dsh-suite` (repositorio do autor dos plugins do DeepSeek
+Harness) e **nao foi reescrito**: o que mudou foi a camada de execucao. O repositorio de
+origem (`D:\Projetos\dsh-suite`) nao e' alterado - o `scripts/copy-from-dsh.ps1` refaz a
+copia de forma reproduzivel, so de leitura.
 
-## O que cada plugin virou
+## Os quatro plugins
 
-| Plugin de origem | Pacote no MiniMax Code | Ferramentas |
+| Pacote | Nome no Desktop | Ferramentas |
 | --- | --- | --- |
-| `packages/sql` | `mcode-sql` | sql_list, sql_query, sql_exec, sql_schema, sql_stats, sql_health |
-| `packages/redis` | `mcode-redis` | 13 ferramentas de cache, datastore e lock distribuido |
-| `packages/docker` | `mcode-docker` | docker_ps, docker_logs, docker_images, docker_inspect, docker_exec, docker_manage, docker_health |
-| `packages/code-security` | `mcode-code-security` | 10 ferramentas de varredura, diff, dependencias e politica |
+| `packages/sql` | SQL | sql_list, sql_query, sql_exec, sql_schema, sql_stats, sql_health |
+| `packages/redis` | Redis | 13 ferramentas de cache, datastore e lock distribuido |
+| `packages/docker` | Docker | docker_ps, docker_logs, docker_images, docker_inspect, docker_exec, docker_manage, docker_health |
+| `packages/code-security` | Code Security | 10 ferramentas de varredura, diff, dependencias e politica |
 
 ## Como funciona
 
-O codigo de negocio dos plugins nao foi reescrito. O `apply(ctx, config)` original do
-DSH e' chamado dentro de um **host simulado** (`runtime/src/host.ts`) que reproduz a
-superficie minima do host do DSH Harness:
+O `apply(ctx, config)` original de cada plugin e' chamado dentro de um **host simulado**
+(`runtime/src/host.ts`) que reproduz a superficie minima do host original:
 
 - `ctx.tools.register` / `ctx.tools.guard`;
 - `ctx.subprocess.spawn` (implementado sobre `node:child_process`);
-- o waterfall `tools/pre-execute`, que e' onde o DSH decide negar ou pedir aprovacao;
+- o waterfall `tools/pre-execute`, onde o host decide negar ou pedir aprovacao;
 - `ctx.effect` / `ctx.on('dispose')` para o ciclo de vida.
 
-O adaptador (`runtime/src/start.ts`) traduz as ferramentas registradas para o protocolo
-MCP e preserva a semantica de aprovacao:
+O adaptador (`runtime/src/start.ts`) traduz as ferramentas registradas para o protocolo MCP:
 
-| Decisao do host DSH | Comportamento no MCP |
+| Decisao do host | Comportamento no MCP |
 | --- | --- |
 | `allow` | a ferramenta executa |
 | `deny` | erro na chamada, nada executa |
 | `ask` | a chamada devolve o texto de confirmacao; so executa na repeticao com `confirm: true` |
 
 As ferramentas sujeitas a aprovacao recebem, no schema MCP, o parametro booleano
-`confirm`.
+`confirm`. As de leitura nao recebem.
+
+O runtime tambem negocia a versao de protocolo do cliente, pede as **raizes do workspace**
+(`roots/list`) e repassa a raiz da sessao no mesmo formato que o host original usava
+(`exec.agent.session.header.cwd`). Quando a raiz do cliente e' a pasta do usuario - que
+guarda credenciais -, a configuracao do plugin pode declarar uma `workspaceRoot` mais
+estreita: e' uma escolha explicita do usuario sobre o que pode ser varrido.
 
 ## Layout
 
 ```text
 mcode-suite/
   packages/<pacote>/
-    src/        codigo herdado do DSH + mcp.ts (ponto de entrada MCP)
+    src/        codigo herdado + mcp.ts (ponto de entrada MCP)
     test/       testes herdados, adaptados ao runtime novo
-    docs/       documentacao de uso herdada
+    docs/       documentacao de uso (portada)
     plugin/     template do pacote MiniMax Plugin (manifesto, icone, Skill)
-  runtime/src/  host simulado do DSH + servidor MCP stdio
-  scripts/      scaffold, build, smoke, teste e instalacao
+  runtime/src/  host simulado + servidor MCP stdio
+  scripts/      scaffold, build, smoke, teste, migracao e instalacao
+  examples/     modelos de configuracao
   docs/         contrato de portabilidade
 ```
 
@@ -59,13 +66,20 @@ mcode-suite/
 npm install                # dependencias unicas da raiz (o build e' por pacote)
 npm run typecheck          # tsc do runtime e dos quatro pacotes
 npm test                   # compila e roda a suite herdada de cada plugin
-npm run build              # empacota plugins/<pacote>/ (manifesto + server.js)
+npm run build              # empacota plugins/<pacote>/ (manifesto + server.mjs)
 npm run install:plugins    # copia para C:\Users\ECUNHA\.minimax\plugins
-node scripts/smoke-mcp.mjs docker   # initialize + tools/list de um pacote
+
+node scripts/smoke-mcp.mjs docker       # initialize + tools/list de um pacote
+node scripts/verify-install.mjs docker  # sobe o pacote instalado como o Desktop faz
+node scripts/check-config.mjs           # testa as conexoes configuradas de cada plugin
+node scripts/functional-test.mjs        # exercita ferramentas de verdade
+node scripts/migrate-dsh-profile.mjs    # importa a configuracao do profile original
 ```
 
 O empacotamento usa esbuild: cada `server.mjs` sai autocontido, sem `node_modules`
-externo, para respeitar o limite de tamanho do pacote do MiniMax Code.
+externo, para respeitar o limite de tamanho do pacote do MiniMax Code. O plugin de SQL
+ainda emite `sqlite-process.js` e `sqlite-thread.js` ao lado, porque o motor SQLite sobe
+um processo e um worker por caminho relativo.
 
 ## Configuracao
 
@@ -75,18 +89,27 @@ Nenhuma credencial entra no repositorio. A configuracao de cada plugin fica em
 ```json
 {
   "connections": [
-    { "name": "local", "engine": "postgres", "host": "127.0.0.1", "port": 5432, "database": "app", "user": "app" }
+    { "name": "cloudpilot", "engine": "postgres", "host": "127.0.0.1", "port": 15432,
+      "database": "cloudpilot", "user": "dsh_ro", "readOnly": true, "ssl": "disable" }
   ]
 }
 ```
 
 Senhas podem vir do ambiente (`MCODESUITE_SQL_PASSWORD_<NOME>`,
-`MCODESUITE_REDIS_PASSWORD_<NOME>`), com o nome antigo do DSH como fallback.
+`MCODESUITE_REDIS_PASSWORD_<NOME>`). O `scripts/migrate-dsh-profile.mjs` importa a
+configuracao ja existente no profile original para `~/.mcode-suite`, sem imprimir
+segredo nenhum.
 
-## Origem
+### Infraestrutura CloudPilot
 
-O codigo vem de `D:\Projetos\dsh-suite` (repositorio do autor dos plugins). O
-`scripts/copy-from-dsh.ps1` refaz a copia de forma reproduzivel, sem escrever na origem.
+| Alvo | Caminho | Detalhe |
+| :-- | :-- | :-- |
+| PostgreSQL | `127.0.0.1:15432` | tunel SSH aberto por `D:\Projetos\Login-Cloud-Services.ps1`; encaminha para o container `postgres` do VPS |
+| Redis | `127.0.0.1:16379` | mesmo script; encaminha para o container `redis` do VPS |
+| Containers | SSH | `admin@86.48.21.112`, `podman` via `sudo -n stackctl shell --` |
+
+Com o tunel fechado, as conexoes de banco e cache nao respondem: rode o script antes de
+usar os plugins.
 
 ## Estado verificado (2026-11-30)
 
@@ -94,34 +117,20 @@ O codigo vem de `D:\Projetos\dsh-suite` (repositorio do autor dos plugins). O
 | :-- | :-- |
 | Testes herdados dos 4 plugins | 573 testes, 555 passam, 0 falha (18 pulados por dependencia externa) |
 | Type-check | `npm run typecheck` verde (runtime + 4 pacotes) |
-| Build dos pacotes | sql 1,8 MiB · redis 514 KiB · docker 58 KiB · code-security 2,3 MiB |
+| Build dos pacotes | sql 1,8 MiB · redis 515 KiB · docker 59 KiB · code-security 2,3 MiB |
 | Conformidade MiniMax Plugin V1 | 4/4 OK (limites, manifesto, icone, MCP, Skills) |
 | Pacote instalado (fora do repo, sem package.json pai) | 4/4 sobem e listam as ferramentas |
 | Teste funcional | sql grava e le em SQLite de verdade · code-security acha o segredo plantado · redis e docker devolvem erro tratavel sem cair |
-| Reconhecimento no Desktop | 4/4 como plugin local, habilitado |
+| Conexoes reais | Postgres e Redis pelo tunel respondem · 38 containers do VPS listados · varredura de seguranca em `D:\Projetos` encontra achados |
+| Reconhecimento no Desktop | 4/4 como plugin local, habilitado, sem marca do host original |
 | `dsh-suite` | nao alterado (leitura apenas) |
 
 O `dsh-suite` continua com alteracoes nao commitadas que **nao** sao desta porta: sao a
-regeneracao da marca (icones, capas e banners) feita em outra sessao as 13:30.
+regeneracao da marca (icones, capas e banners) feita em outra sessao.
 
 ## Onde as ferramentas aparecem
 
 Depois que o Desktop reconhece o plugin, os servidores MCP entram no catalogo de
-ferramentas da sessao seguinte. Nesta sessao (que comecou antes da instalacao) as
-ferramentas ainda nao aparecem no catalogo, mas os quatro servidores respondem
-initialize e tools/list, como o `scripts/verify-install.mjs` prova.
-
-## Aprovacao: como o DSH vira MCP
-
-O gate do host do DSH e' o waterfall `tools/pre-execute`. O runtime novo o
-executa antes de qualquer ferramenta:
-
-- `deny` (somente leitura, ferramenta destrutiva bloqueada, conexao inexistente)
-  vira erro na chamada e nada executa;
-- `ask` (escrita no SQL, escrita no Redis, `docker_exec`, `docker_manage`
-  destrutivo, `secure_policy_set`, `secure_baseline`, `secure_export`)
-  vira o texto de confirmacao: a ferramenta so roda quando o agente pergunta ao
-  usuario e repete a chamada com `confirm: true`.
-
-As ferramentas sujeitas a aprovacao recebem `confirm` no schema MCP; as de
-leitura nao recebem.
+ferramentas. Para pegar uma versao nova do pacote em uma sessao aberta, reinicie o
+servidor MCP do plugin (o Desktop o sobe de novo) - foi assim que a configuracao e o
+build novos passaram a valer no meio desta sessao.

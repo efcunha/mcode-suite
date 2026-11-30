@@ -59,7 +59,7 @@ startPlugin({
   config: pluginConfig,
   // inject: 'absent' remove ctx.inject do contexto entregue ao apply(). Sem essa
   // funcao o SecurityWorkbench do DSH nao e' criado e o plugin nao escreve o indice
-  // de workspaces em ~/.dsh/plugins/dsh-code-security (estado do DSH que nao
+  // de workspaces em ~/.dsh/plugins/dsh-code-security (estado do host original que nao
   // pertence ao MiniMax Code).
   inject: 'absent',
   workspace: workspaceRoot,

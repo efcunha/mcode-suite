@@ -304,7 +304,7 @@ O `sql_exec` (gravação e DDL) passa pelo gate de aprovação. No MCP, o parâm
 A resposta da primeira chamada começa assim:
 
 ```text
-CONFIRMACAO NECESSARIA — a operação exige aprovação do usuário.
+CONFIRMACAO NECESSARIA — a operacao exige aprovacao do usuario.
 ```
 
 O cartão traz:
@@ -496,7 +496,7 @@ Procedimento recomendado para um banco desconhecido:
 | :--- | :--- | :--- |
 | Só aparece `default (sqlite @ :memory:)` e nenhuma tabela | Nenhum banco externo foi configurado | Crie `~/.mcode-suite/sql.json` com `connections`, reinicie o MiniMax Code e rode `sql_list` |
 | `ECONNREFUSED` / `ETIMEDOUT` | Banco não iniciado, `host`/`port` errados, firewall ou túnel fechado | Confira host e porta; no CloudPilot, rode `D:\Projetos\Login-Cloud-Services.ps1` |
-| Falha de handshake TLS/SSL (`self-signed`, `certificate`, `no encryption`) | O banco exige TLS, o certificado autoassinado não passou ou o caminho de `ssl.ca` não existe | Configure `ssl` ou `?sslmode=`; use `{ "rejectUnauthorized": false }` ou um `ca` existente; `"disable"` só em rede local confiável |
+| Falha na negociação TLS/SSL (`self-signed`, `certificate`, `no encryption`) | O banco exige TLS, o certificado autoassinado não passou ou o caminho de `ssl.ca` não existe | Configure `ssl` ou `?sslmode=`; use `{ "rejectUnauthorized": false }` ou um `ca` existente; `"disable"` só em rede local confiável |
 | `Access denied` / `password authentication failed` | Usuário ou senha incorretos | Confira `user` e a variável `MCODESUITE_SQL_PASSWORD_<NOME>` |
 | `Unknown database` / `database "…" does not exist` | `database` digitado errado ou banco não criado | Confira o campo `database` da conexão |
 | `SQLITE_CANTOPEN` | O caminho do SQLite não existe ou o processo não tem permissão | Confira o caminho e as permissões do diretório |

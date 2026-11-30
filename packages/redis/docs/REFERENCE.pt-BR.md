@@ -1,51 +1,44 @@
-# Referência completa — dsh-redis
+# Referência completa — mcode-redis
 
-- [Instalação no DSH](#instalação-no-dsh)
+- [Instalação no MiniMax Code](#instalação-no-minimax-code)
 - [1. Superfície da ferramenta](#1-superfície-da-ferramenta)
 - [2. Configuração](#2-configuração)
-- [3. API do núcleo](#3-api-do-núcleo)
-- [4. Rotas HTTP](#4-rotas-http)
-- [5. Eventos do host](#5-eventos-do-host)
+- [3. Variáveis de ambiente](#3-variáveis-de-ambiente)
+- [4. Comportamento no MCP](#4-comportamento-no-mcp)
+- [5. API do núcleo](#5-api-do-núcleo)
 - [6. Arquitetura](#6-arquitetura)
 
-## Instalação no DSH
+## Instalação no MiniMax Code
 
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
-
-**Perfil desktop:**
+O plugin é empacotado a partir da suíte `mcode-suite` e copiado para a pasta de plugins do
+MiniMax Code. Na raiz da suíte (`D:\Projetos\mcode-suite`):
 
 ```bash
-dsh plugin --profile desktop add dsh-redis
+npm run build             # empacota plugins/<pacote>/ (manifesto + server.mjs)
+npm run install:plugins   # copia para C:\Users\ECUNHA\.minimax\plugins
 ```
 
-**Perfil web:**
+O pacote instalado é `C:\Users\ECUNHA\.minimax\plugins\mcode-redis`; o nome vem de
+`packages/redis/plugin/.minimax-plugin/plugin.json`. O código-fonte fica em
+`D:\Projetos\mcode-suite\packages\redis`.
 
-```bash
-dsh plugin --profile web add dsh-redis
-```
-
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
-
-Requisito do host: DSH `>=0.2.2-rc.3`.
-
-### Versão do npm × versão deste repositório
-
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-redis version` e compare com a `version` do `package.json` deste pacote.
-Para rodar exatamente o código daqui, instale a pasta local por `link:`, que cria um link simbólico para a
-pasta e carrega o código de lá, sem recompilar e sem publicar:
-
-```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/redis
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/redis
-```
-
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+O manifesto declara uma Skill (`skills/redis/SKILL.md`) e um servidor MCP stdio
+(`node ./server.mjs`, timeout de 120 s). Depois da instalação, o Desktop reconhece o plugin e
+os servidores MCP entram no catálogo de ferramentas da sessão seguinte.
 
 ## 1. Superfície da ferramenta
+
+As treze ferramentas se dividem em quatro categorias, que determinam o gate de aprovação:
+
+| Categoria | Ferramentas | Efeito |
+| :--- | :--- | :--- |
+| Leitura | `redis_list`, `redis_get`, `redis_scan`, `redis_exists`, `redis_ttl`, `redis_type`, `redis_hgetall` | Não alteram o Redis e nunca pedem confirmação |
+| Escrita | `redis_set`, `redis_hset`, `redis_incrby` | Alteram dados e pedem confirmação quando `writeApproval` está ligado |
+| Destrutiva | `redis_del` | Apaga chaves e só é liberada com `tools.allowDestructive` ligado |
+| Lock | `redis_lock`, `redis_unlock` | Primitivas de coordenação com TTL; seguem o modo somente leitura, mas não pedem confirmação |
+
+Todas as ferramentas de escrita, a destrutiva e as de lock recebem, no schema MCP, o parâmetro
+booleano `confirm` (padrão `false`). As de leitura não o recebem.
 
 ### `redis_list`
 
@@ -55,6 +48,9 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 
 **Resposta**: `{ connections: [{ name, target, keyPrefix, readOnly, tls, ok, error, durationMs }], readOnly, writeApproval, allowDestructive, maxKeys, pool, executor, implicitLocalDefault? }`
 
+`target` é `host:porta/banco`. `implicitLocalDefault` aparece quando nenhuma conexão foi
+configurada e o fallback local `127.0.0.1:6379/0` está em uso.
+
 ### `redis_get`
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -62,7 +58,8 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 | `key` | string | sim | A chave Redis |
 | `connection` | string | não | Nome da conexão (padrão: a primeira configurada) |
 
-**Resposta**: `{ connection, key, value, exists, durationMs }` — `value` é a string do JSON do valor, ou `null` quando a chave não existe.
+**Resposta**: `{ connection, key, value, exists, durationMs }` — `value` é a string do JSON do
+valor, ou `null` quando a chave não existe.
 
 ### `redis_set`
 
@@ -70,10 +67,11 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 | :--- | :--- | :--- | :--- |
 | `key` | string | sim | A chave Redis |
 | `value` | string | sim | Valor (JSON quando interpretável; texto puro caso contrário) |
-| `ttlSeconds` | number | não | Tempo de vida em segundos |
+| `ttlSeconds` | number | não | Tempo de vida em segundos (deve ser maior que 0) |
 | `connection` | string | não | Nome da conexão |
+| `confirm` | boolean | não | Executa a escrita após a confirmação do usuário |
 
-**Resposta**: `{ connection, key, ok, ttl, durationMs }`
+**Resposta**: `{ connection, key, ok, ttl, durationMs }` — `ttl` é `null` quando não há TTL.
 
 ### `redis_del`
 
@@ -81,6 +79,7 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 | :--- | :--- | :--- | :--- |
 | `keys` | string[] | sim | Ao menos 1 chave (teto de 1000 por operação) |
 | `connection` | string | não | Nome da conexão |
+| `confirm` | boolean | não | Executa a remoção após a confirmação do usuário |
 
 **Resposta**: `{ connection, keys, deleted, durationMs }` — exige `tools.allowDestructive`.
 
@@ -114,22 +113,25 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 
 ### `redis_hset`
 
-| Parâmetro | Tipo | Obrigatório |
-| :--- | :--- | :--- |
-| `key` | string | sim |
-| `field` | string | sim |
-| `value` | string | sim |
-| `connection` | string | não |
+| Parâmetro | Tipo | Obrigatório | Descrição |
+| :--- | :--- | :--- | :--- |
+| `key` | string | sim | A chave do hash Redis |
+| `field` | string | sim | O campo do hash |
+| `value` | string | sim | Valor do campo (JSON quando interpretável) |
+| `connection` | string | não | Nome da conexão |
+| `confirm` | boolean | não | Executa a escrita após a confirmação do usuário |
 
-**Resposta**: `{ connection, key, field, added, durationMs }` — `added` vale 1 quando o campo foi criado.
+**Resposta**: `{ connection, key, field, added, durationMs }` — `added` vale 1 quando o campo
+foi criado.
 
 ### `redis_incrby`
 
-| Parâmetro | Tipo | Obrigatório |
-| :--- | :--- | :--- |
-| `key` | string | sim |
+| Parâmetro | Tipo | Obrigatório | Descrição |
+| :--- | :--- | :--- | :--- |
+| `key` | string | sim | A chave do contador |
 | `amount` | number | não (padrão 1; negativo decrementa) | Inteiro: o `INCRBY` do Redis só aceita inteiros |
-| `connection` | string | não |
+| `connection` | string | não | Nome da conexão |
+| `confirm` | boolean | não | Executa a alteração após a confirmação do usuário |
 
 **Resposta**: `{ connection, key, value, durationMs }`
 
@@ -140,25 +142,47 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 | `key` | string | sim | A chave do lock |
 | `ttlSeconds` | number | não | `redis_lock`: padrão 30 |
 | `token` | string | `redis_unlock` | O token devolvido na aquisição |
+| `connection` | string | não | Nome da conexão |
+| `confirm` | boolean | não | Presente no schema, mas não exigido |
 
-**Resposta**: `{ connection, key, acquired, token, heldCount, durationMs }` · `{ connection, key, released, heldCount, durationMs }`
+**Resposta**: `{ connection, key, acquired, token, heldCount, durationMs }` ·
+`{ connection, key, released, heldCount, durationMs }`
+
+### Tempo limite por ferramenta
+
+| Ferramenta | Tempo limite |
+| :--- | :--- |
+| `redis_list`, `redis_scan` | 30 s |
+| Todas as demais | 15 s |
 
 ## 2. Configuração
+
+O plugin lê um arquivo JSON do usuário:
+
+1. `MCODESUITE_REDIS_CONFIG` → caminho de um arquivo JSON;
+2. `MCODESUITE_HOME/<plugin>.json` (padrão: `~/.mcode-suite/redis.json`).
+
+A configuração é validada na subida do servidor. Um valor fora da faixa derruba a configuração
+com uma mensagem que diz o que ajustar; nesse caso o servidor sobe sem as ferramentas do plugin
+e o erro vai para `stderr`.
 
 ### Bloco `connections`
 
 | Campo | Tipo | Padrão | Notas |
 | :--- | :--- | :--- | :--- |
-| `name` | string | — | **Obrigatório**; identifica a conexão |
+| `name` | string | — | **Obrigatório**; identifica a conexão e é único (comparação sem diferenciar maiúsculas) |
 | `url` | string | — | `redis://` ou `rediss://`; os campos individuais têm prioridade |
 | `host` | string | `127.0.0.1` | |
 | `port` | number | `6379` (`6380` com TLS) | 1–65535 |
 | `username` | string | `''` | Redis 6+ com ACL |
-| `password` | string | `''` | Ou `DSH_REDIS_PASSWORD_<NOME>` |
+| `password` | string | `''` | Ou `MCODESUITE_REDIS_PASSWORD_<NOME>` |
 | `db` | number | `0` | ≥ 0 |
-| `tls` | boolean \| objeto | `false` | Objeto aceita `ca`, `cert`, `key`, `rejectUnauthorized` |
 | `keyPrefix` | string | `''` | Namespace das chaves desta conexão |
+| `tls` | boolean \| objeto | `false` | O objeto aceita `ca`, `cert`, `key`, `rejectUnauthorized` |
 | `readOnly` | boolean | `false` | Trava de somente leitura só nesta conexão |
+
+Sem `connections`, o plugin usa uma conexão local implícita (`127.0.0.1:6379`, banco 0, sem
+senha) e o `redis_list` avisa que o fallback está em uso.
 
 ### Blocos de governança
 
@@ -192,7 +216,52 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 | `writeApproval` | boolean | `true` | Exige confirmação antes de cada escrita |
 | `maxKeys` | number | 500 | Teto de chaves por varredura (1–100000) |
 
-## 3. API do núcleo
+### Precedência entre a URI e os campos
+
+Ao preencher a `url` (`redis://…`) e os campos individuais (host, porta, banco), os **campos
+individuais têm prioridade**: a URI preenche apenas o que ficou em branco. O caminho da URI
+indica o banco lógico (`redis://host:6379/2`). `rediss://` ativa o TLS.
+
+## 3. Variáveis de ambiente
+
+| Variável | Efeito |
+| :--- | :--- |
+| `MCODESUITE_REDIS_CONFIG` | Caminho do arquivo JSON de configuração |
+| `MCODESUITE_HOME` | Pasta base da configuração (padrão: `~/.mcode-suite`) |
+| `MCODESUITE_REDIS_PASSWORD_<NOME>` | Senha da conexão `<NOME>` (maiúsculas, com `_` no lugar de outros caracteres) |
+
+## 4. Comportamento no MCP
+
+### Gate de aprovação
+
+O plugin classifica as ferramentas em quatro categorias e o gate age antes de cada execução:
+
+| Situação | Resultado na chamada |
+| :--- | :--- |
+| Ferramenta de leitura | Executa |
+| Ferramenta de escrita com `writeApproval` ligado | Devolve **CONFIRMACAO NECESSARIA** com destino, chave, valor e TTL; executa só na repetição com `confirm: true` |
+| Ferramenta de lock | Executa direto (segue o modo somente leitura) |
+| `readOnly` global ou da conexão de destino | Recusada, com o motivo |
+| `tools.allowDestructive: false` e ferramenta destrutiva | Recusada, com o motivo |
+| `tools.enabled: false` | Todas as ferramentas recusadas, de leitura inclusive |
+| Nome de conexão inexistente | Recusado, com a instrução de chamar `redis_list` |
+
+As negações são **monotônicas**: nenhum passo posterior pode transformar a recusa em permissão.
+A recusa volta como erro na chamada e nada executa.
+
+### Cartão de confirmação
+
+O texto devolvido na primeira chamada traz o destino da conexão, a chave (ou as chaves, até 20
+na tela), o campo, o valor e o TTL. Valores acima de 120 caracteres são truncados e as quebras
+de linha viram `\n`.
+
+### Erros
+
+Toda mensagem de erro traz uma linha **"Próximo passo"** com a ação sugerida — destino errado,
+túnel SSH caído, credencial inválida, Redis em réplica, contador não inteiro, memória esgotada
+e assim por diante.
+
+## 5. API do núcleo
 
 ### `createRedis(params, options)`
 
@@ -266,66 +335,41 @@ registry.names()
 await registry.dispose()
 ```
 
-## 4. Rotas HTTP
-
-O painel usa duas rotas, ambas com o cabeçalho `X-DSH-REDIS: 1`:
-
-| Rota | Descrição |
-| :--- | :--- |
-| `/api/dsh-redis/settings` | Rota autenticada do host (pipeline `connection`) |
-| `/_dsh/dsh-redis/settings` | Rota de compatibilidade de loopback (`webServer`) |
-
-**GET** devolve `{ snapshot }`.
-
-**POST** recebe `{ action, ... }` e devolve `{ ...resultado, snapshot }`:
-
-| `action` | Campos | Resultado |
-| :--- | :--- | :--- |
-| `saveConnection` | `connection`, `revision`, `originalName?`, `clearPassword?` | `{ saved }` |
-| `removeConnection` | `name`, `revision` | `{ removed }` |
-| `testConnection` | `name` ou `connection` (+ `originalName?`, `clearPassword?`) | `{ test: { ok, durationMs, error? } }` |
-| `saveGuardrails` | `revision`, `readOnly?`, `writeApproval?`, `allowDestructive?`, `maxKeys?`, `poolMin?`, `poolMax?`, `commandTimeoutMs?` | `{ saved: true }` |
-
-**Códigos de erro**: `400` (`invalid`, `invalid_json`, `invalid_action`), `403` (`origin`,
-`local_only`, `readonly`), `404` (`not_found`), `405` (`method`), `409` (`conflict`), `413`
-(`body_too_large`), `415` (`unsupported_media_type`), `401` (`unauthorized`).
-
-O corpo do erro é `{ error, code, snapshot? }`. A mensagem nunca contém a senha: ela é redigida
-antes de voltar.
-
-## 5. Eventos do host
-
-| Evento | Uso no plugin |
-| :--- | :--- |
-| `tools/pre-execute` | Gate de aprovação: decide entre `allow`, `ask` e `deny` antes de cada escrita |
-| `ctx.tools.guard` | Negações **monotônicas**: somente leitura global e por conexão, ferramenta destrutiva bloqueada e o interruptor geral. Um guard não pode ser revertido por nenhum listener posterior |
-
-O gate é registrado sempre e lê a configuração a cada execução, então salvar uma alteração no
-painel muda o comportamento na chamada seguinte, sem reiniciar o DSH.
-
 ## 6. Arquitetura
 
-```
-src/
-  index.ts          entrada do plugin: configuração, registro das ferramentas, gate de aprovação
-  config.ts         resolução e validação da configuração
-  host-config.ts    esquema do Config do host (volatile) e referência viva
-  service.ts        fachada Redis (operações + lock + governança)
-  registry.ts       serviços por conexão, com rotação a quente
-  tools.ts          as treze ferramentas e as dicas de erro
-  web.ts            backend HTTP do painel de configurações
-  approval.ts       leitura da política de aprovação do host
-  codec/            serialização de chaves e valores
-  connection/       fábrica de conexões e pool
-  executor/         executor de tarefas (admissão, tempo limite, repetição)
-  operations/       operações por tipo de dado
-  lock/             lock distribuído, registro, scripts Lua e watchdog
+```text
+packages/redis/
+  src/
+    mcp.ts          ponto de entrada MCP: carrega a configuração e sobe o servidor stdio
+    index.ts        apply() do plugin: configuração, registro das ferramentas, gate de aprovação
+    config.ts       resolução e validação da configuração
+    service.ts      fachada Redis (operações + lock + governança)
+    registry.ts     serviços por conexão, com rotação a quente
+    tools.ts        as treze ferramentas e as dicas de erro
+    approval.ts     leitura da política de aprovação
+    codec/          serialização de chaves e valores
+    connection/     fábrica de conexões e pool
+    executor/       executor de tarefas (admissão, tempo limite, repetição)
+    operations/     operações por tipo de dado
+    lock/           lock distribuído, registro, scripts Lua e watchdog
+  plugin/
+    .minimax-plugin/plugin.json   manifesto do MiniMax Plugin
+    servers.mcp.json              descritor do servidor MCP stdio
+    skills/redis/SKILL.md         Skill de uso do agente
 ```
 
-**Fluxo de uma escrita**: `tools/pre-execute` → gate (leitura de configuração + política do host)
-→ executor (admissão, tempo limite) → pool (empréstimo de conexão) → ioredis → devolução da
-conexão. Em caso de timeout, a conexão é derrubada em vez de voltar ao pool.
+O runtime compartilhado fica em `runtime/src/`: `host.ts` simula o host (registro de
+ferramentas, guard monotônico, waterfall `tools/pre-execute`, ciclo de vida) e `start.ts`
+traduz as ferramentas registradas para o protocolo MCP, acrescentando o parâmetro `confirm`
+às ferramentas sujeitas a aprovação.
 
-**Rotação a quente**: a configuração é marcada como `volatile` no host. Quando o usuário salva, o
-registro compara a impressão digital de cada conexão com a anterior e recria apenas os serviços
-que mudaram; as conexões intocadas continuam com o mesmo pool.
+**Fluxo de uma escrita**: `tools/pre-execute` → gate (leitura da configuração + política de
+aprovação) → executor (admissão, tempo limite) → pool (empréstimo de conexão) → ioredis →
+devolução da conexão. Em caso de timeout, a conexão é derrubada em vez de voltar ao pool.
+
+**Codec de chaves**: cada conexão tem o seu `keyPrefix`, aplicado a todas as chaves enviadas
+ao Redis e removido das chaves devolvidas por `SCAN`.
+
+**Rotação a quente**: quando a configuração muda, o registro compara a impressão digital de
+cada conexão com a anterior e recria apenas os serviços que mudaram; as conexões intocadas
+continuam com o mesmo pool.

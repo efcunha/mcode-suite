@@ -1,5 +1,5 @@
 /**
- * Análise de configuração do dsh-code-security: limites de varredura, limiar
+ * Análise de configuração do code-security: limites de varredura, limiar
  * do gate e diretório de estado.
  *
  * @module mcode-code-security/config

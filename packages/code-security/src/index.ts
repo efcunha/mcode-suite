@@ -1,5 +1,5 @@
 /**
- * dsh-code-security —— plugin de revisão de segurança de código por IA (node,
+ * code-security —— plugin de revisão de segurança de código por IA (node,
  * configuração via o arquivo JSON do usuário).
  *
  * O plugin exporta apply(ctx, config): registra as dez ferramentas
@@ -51,7 +51,7 @@ export function apply(ctx: SecurePluginContext, config?: SecureConfig | null): v
     cfg = resolveConfig(config)
   } catch (error) {
     configurationError = error instanceof Error ? error.message : String(error)
-    console.warn('[dsh-code-security] ' + configurationError)
+    console.warn('[code-security] ' + configurationError)
     cfg = resolveConfig(null)
   }
   const runner = createSubprocessRunner((spec) => ctx.subprocess.spawn(spec), 10000, 60000)

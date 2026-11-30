@@ -524,7 +524,7 @@ function buildWorkspaceTools(cfg: ResolvedSecureConfig, cwd: string, runner: Pro
         checks.push({ name: 'Conexão remota', ok: true, detail: 'não configurado (apenas o workspace local é varrido)' })
       }
       const engines = await Promise.all((['osv','betterleaks','semgrep'] as const).map(engine => probeEngine(engine, cfg, runner)))
-      return { ok: true, plugin: 'dsh-code-security', checks, engines, configuredEngines: cfg.engines, database: await databaseHealth(cfg) }
+      return { ok: true, plugin: 'code-security', checks, engines, configuredEngines: cfg.engines, database: await databaseHealth(cfg) }
     },
   }
 
@@ -555,7 +555,7 @@ function buildSarif(findings: Finding[], cwd: string): string {
     version: '2.1.0',
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     runs: [{
-      tool: { driver: { name: 'dsh-code-security', version: PACKAGE_VERSION, informationUri: 'https://github.com/STARDUSTLC666/dsh-code-security', rules: [...rules.values()] } },
+      tool: { driver: { name: 'code-security', version: PACKAGE_VERSION, informationUri: 'https://github.com/STARDUSTLC666/dsh-code-security', rules: [...rules.values()] } },
       originalUriBaseIds: { ROOTPATH: { uri: pathToFileURL(path.resolve(cwd) + path.sep).href } },
       results,
     }],

@@ -304,7 +304,7 @@ Recommendations:
 The first call answers like this:
 
 ```text
-CONFIRMACAO NECESSARIA — a operação exige aprovação do usuário.
+CONFIRMACAO NECESSARIA — a operacao exige aprovacao do usuario.
 ```
 
 The card carries:
@@ -496,7 +496,7 @@ Recommended procedure for an unknown database:
 | :--- | :--- | :--- |
 | Only `default (sqlite @ :memory:)` shows up and no table | No external database was configured | Create `~/.mcode-suite/sql.json` with `connections`, restart MiniMax Code and run `sql_list` |
 | `ECONNREFUSED` / `ETIMEDOUT` | Database not started, wrong `host`/`port`, firewall or closed tunnel | Check host and port; in CloudPilot, run `D:\Projetos\Login-Cloud-Services.ps1` |
-| TLS/SSL handshake failure (`self-signed`, `certificate`, `no encryption`) | The database requires TLS, the self-signed certificate did not pass, or the `ssl.ca` path does not exist | Configure `ssl` or `?sslmode=`; use `{ "rejectUnauthorized": false }` or an existing `ca`; `"disable"` only on a trusted local network |
+| TLS/SSL negotiation failure (`self-signed`, `certificate`, `no encryption`) | The database requires TLS, the self-signed certificate did not pass, or the `ssl.ca` path does not exist | Configure `ssl` or `?sslmode=`; use `{ "rejectUnauthorized": false }` or an existing `ca`; `"disable"` only on a trusted local network |
 | `Access denied` / `password authentication failed` | Wrong user or password | Check `user` and the `MCODESUITE_SQL_PASSWORD_<NAME>` variable |
 | `Unknown database` / `database "…" does not exist` | Wrong `database` or the database was not created | Check the connection's `database` field |
 | `SQLITE_CANTOPEN` | The SQLite path does not exist or the process has no permission | Check the path and the directory permissions |

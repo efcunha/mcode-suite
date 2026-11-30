@@ -1,107 +1,114 @@
-**English** · [Português (BR)](README.md)
+**English** · [Português (Brasil)](README.md)
 
 # Code Security
 
-> **Inspect security findings in your codebase, examine fault slices, and verify fixes end to end.**
+> **Spot security problems in your changes, show the evidence, and close the loop by re-verifying the fix.**
 
-Code security workbench for DeepSeek Harness (`>=0.2.2-rc.3`): opens in the **OP-SEC Hardware Instrument Cockpit** (ceramic deck, OLED posture display, 24-dot LED Scan Matrix & Code Microscope, plus classic List view), across 13 styles × 8 fonts.
+Code security plugin for **MiniMax Code**: it exposes ten MCP tools that scan the session
+workspace for injection, hardcoded secrets and weak cryptography, review the Git diff, audit
+dependencies, keep a baseline, and export the result as SARIF or Markdown.
 
-[![npm](https://img.shields.io/npm/v/dsh-code-security)](https://www.npmjs.com/package/dsh-code-security) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-downloads.svg)](https://www.npmjs.com/package/dsh-code-security) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-total-downloads.svg)](https://www.npmjs.com/package/dsh-code-security)
-
-**[Features](#features) · [Installing on DSH](#installing-on-dsh) · [Workflow](#start-using-it) · [Full guide](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.en.md)**
-
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-en-mobile-dark.svg">
-  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-en-mobile-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-en-dark.svg">
-  <img src="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-en-light.svg" alt="Inspect security findings and verify the fixes. · workflow illustration" width="100%">
-</picture>
+**[Features](#features) · [Installing on MiniMax Code](#installing-on-minimax-code) · [How to use](#how-to-use) · [Configuration](#configuration) · [Full reference](docs/REFERENCE.en.md)**
 
 ## Features
 
 | Pillar | Capabilities |
 | :--- | :--- |
-| **OP-SEC Instrument Cockpit** | Recessed OLED posture gauge, interactive 24-dot severity LED Matrix, 3D mechanical filter keycaps & Code Microscope with CWE remediation guidance; 1-click classic **List** toggle |
-| **Local SAST & Git Diff Review** | Built-in static rules work out of the box across files, directories, and Git diffs; optional Betterleaks and Semgrep CE integration |
-| **Dependency Audit & Reports** | Audit dependency manifests offline or against OSV, and export clean Markdown or SARIF reports |
-| **Fix Recheck & Synced UI** | 1-click fix prompt copy to chat, **Recheck fixes** verification loop, `? Tour` walkthroughs & 13 synced styles × 8 fonts |
+| **Local static analysis** | More than 40 ready-to-use rules (injection, deserialization, cryptography, secrets, dangerous configuration), over the whole workspace, a single file or a directory |
+| **Git diff review** | Only added lines reach the report; Git runs without external filters and without the worktree `.gitattributes` — when that cannot be safely isolated, the review is marked incomplete instead of returning an unhardened diff |
+| **Dependency audit** | Offline inventory of manifests and lockfiles, or an OSV query (`audit: offline` or `online`), without running a package manager or an install script |
+| **Baseline and severity gate** | Accepted problems stay recorded; the `passed` gate only considers new findings, and the `failOn` threshold decides the outcome |
+| **SARIF / Markdown export** | SARIF 2.1.0 for the pipeline and Markdown for quick reading |
+| **Writes under approval** | `secure_policy_set`, `secure_baseline` and `secure_export` with a `path` only run after the user confirms |
 
-<details>
-<summary>See the CloudPilot brand of dsh-code-security</summary>
+## Installing on MiniMax Code
 
-![CloudPilot brand of dsh-code-security](https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/brand-cloudpilot.webp)
+The plugin is a **local MiniMax Code package**. The Desktop reads the user's plugin folder
+and starts the `mcode-code-security` MCP server (stdio); its tools enter the tool catalog
+of the **next session**.
 
-Brand illustration of dsh-code-security, featuring the CloudPilot visual element.
-
-</details>
-
-## Installing on DSH
-
-This plugin ships as an npm package and can be installed in the DSH **desktop** profile (local app) or the
-**web** profile (DSH web).
-
-**Desktop profile:**
+The source code lives in `D:\Projetos\mcode-suite\packages\code-security`. To install —
+or to reinstall after changing the code —, from the `mcode-suite` root:
 
 ```bash
-dsh plugin --profile desktop add dsh-code-security
+npm run build            # packages the plugins into plugins/<package>/
+npm run install:plugins  # copies them to C:\Users\ECUNHA\.minimax\plugins
 ```
 
-**Web profile:**
+`npm run install:plugins` replaces the contents of
+`C:\Users\ECUNHA\.minimax\plugins\mcode-code-security` with the freshly packaged
+build: the destination folder is named after the plugin manifest.
 
-```bash
-dsh plugin --profile web add dsh-code-security
-```
+## How to use
 
-From the UI, the equivalent is **Plugins → Add plugin** with the package name. **Restart the DSH** after
-installing: the profile composition is rebuilt on boot.
+The plugin's own `code-security` Skill describes the procedure; in practice the chat with
+the assistant is the entry point:
 
-Host requirement: DSH `>=0.2.2-rc.3`.
-
-### npm version vs this repository
-
-The command above installs the **latest version published on npm**, which may be **older** than the code in
-this repository — check `npm view dsh-code-security version` and compare it with the `version` in this package's
-`package.json`. To run exactly the code here, install the local folder with `link:`, which creates a
-symbolic link to the folder and loads the code from there, with no rebuild and nothing published:
-
-```bash
-dsh plugin --profile desktop add link:/absolute/path/dsh-suite/packages/code-security
-dsh plugin --profile web    add link:/absolute/path/dsh-suite/packages/code-security
-```
-
-The suite's complete guide (package matrix, local install, removal, update and verification) is in
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
-
-## Start using it
-
-1. **Scan code or Git diff**: Open **Code security** from the sidebar, pick a workspace, and press **▶ Scan code** or **Check changes**.
-2. **Pinpoint on the LED Matrix**: Read overall posture on the OLED display, click severity dots or filter keycaps, and inspect `file:line` slices and CWE guidance in the **Code Microscope** (toggle **Cockpit / List** anytime).
-3. **Patch in chat**: Click **Copy fix prompt** and paste into your project chat so the assistant resolves the root cause in context.
-4. **Recheck & export**: Press **Recheck fixes** on the same scope to confirm closure with zero regressions, then export SARIF or Markdown reports.
+1. **Diagnose**: ask to run `secure_health` — it confirms the state directory, the severity
+   gate, the scan limits and whether the optional engines are installed. It makes no network
+   request.
+2. **Pick the route** that matches the request:
+   - local code — `secure_scan { "target": "src" }` (or `{}` for the whole workspace);
+   - Git changes — `secure_diff { "base": "HEAD" }`, `{ "staged": true }` for the staging
+     area, or `{ "includeUntracked": true }` to include new files;
+   - dependencies — `secure_deps { "audit": "none" }` inventories manifests and lockfiles
+     offline.
+3. **Read the evidence**: the reply carries the severity counts, findings with
+   `file:line`, and the list of new problems outside the baseline.
+4. **Fix and re-verify**: after the fix, run `secure_fix_verify` **on the same scope and
+   with the same engines** — only a complete re-verification closes findings.
+5. **Archive**: `secure_export` writes the last scan as SARIF or Markdown.
 
 ### Ready-to-copy prompts
 
-- **Git diff audit**: `Review current Git changes for security issues with triggers, file locations, and redacted evidence`
-- **Project scan**: `Check this project for security issues and prioritize high-risk findings`
-- **Fix & verify**: `Fix high-risk findings from the latest security check, then recheck the same scope to confirm closure`
+- **Review current changes**: `Review the current Git changes for security issues, listing the trigger condition, the file location and the redacted evidence`
+- **Scan the whole repository**: `Check this project for code security issues, ordering by high risk and suggesting fixes`
+- **Fix and re-verify**: `Fix the high-risk findings from the latest security check and then re-verify the same scope to confirm it is clean`
+
+## Configuration
+
+The plugin configuration lives in a user JSON file, outside the installed package:
+
+- `~/.mcode-suite/code-security.json` (default);
+- or the path pointed at by `MCODESUITE_CODE_SECURITY_CONFIG`;
+- the base folder can be changed with `MCODESUITE_HOME`.
+
+Accepted fields: `engines`, `enginePaths`, `engineTimeoutMs`, `osvDatabaseDir`,
+`maxFiles`, `maxFileBytes`, `failOn`, `stateDir` and the remote-scan block
+(`remoteHost`, `remoteUser`, `remoteKeyPath`, `remotePort`, `remoteCommand`,
+`remoteSshPath`, `remoteSshOptions`, `remoteContainer`, `remotePath`).
+
+State (baseline, coverage, history) defaults to
+`~/.mcode-suite/code-security-state/<workspace>`, in the user folder — never inside the
+installed package. A relative `stateDir` (for example `.code-security`) stores the state
+next to the project.
+
+The **project policy** is the `.code-security.json` file at the workspace root
+(`exclude`, `ignore` and `failOn`), read by `secure_policy_show` and written by
+`secure_policy_set`.
+
+The scan target must stay inside the session workspace — the workspace comes from the MCP
+server's working directory or from the `MCODESUITE_WORKSPACE` variable, and a target
+outside it is refused.
+
+Field details, limits and troubleshooting: [full reference](docs/REFERENCE.en.md).
 
 ## Before you start
 
-- Betterleaks, Semgrep CE, and OSV are optional additions; a clean scan does not guarantee the absence of vulnerabilities.
-- Full configuration, tools, and troubleshooting: [full reference](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.en.md).
+- `builtin` is always available; `betterleaks` and `semgrep` are optional external
+  binaries that **you install yourself** — the plugin never installs a scanner.
+- A missing engine, one that fails, or one that hits the timeout **does not** produce a
+  pass: coverage stays marked as not completed.
+- Scanning never writes to the code: it only reads, records state and produces reports.
+- An incomplete result is not a security approval. Report what the tool returned —
+  severity counts, scanned files and coverage — instead of claiming the code is safe.
 
-## Plugin updates
+## Documentation
 
-Check updates at the bottom of the workbench or native plugin details. Automatic checks are on by default; **automatic installation is off**. Suite-managed components update with their bundle.
-
-## Documentation & feedback
-
-- [Full usage, configuration and limits](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.en.md) · [Release notes](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/CHANGELOG.md) · [Validation history](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/VALIDATION.md)
-- Stars, [Issues](https://github.com/efcunha/dsh-suite/issues), and [PRs](https://github.com/efcunha/dsh-suite/pulls) are welcome (strip credentials first).
+- [Usage guide](docs/USAGE.md) · [Full reference](docs/REFERENCE.pt-BR.md)
+- [Usage guide (English)](docs/USAGE.en.md) · [Full reference (English)](docs/REFERENCE.en.md)
+- [Changelog](CHANGELOG.md) · [Validation history](docs/VALIDATION.md)
 
 ## License
 
-[MIT](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/LICENSE)
-
-<a id="what-it-does"></a>
-<a id="requirements-and-configuration"></a>
+[MIT](LICENSE)

@@ -1,88 +1,134 @@
-> Full usage reference. The landing page focuses on outcomes, installation and workflows; detailed parameters, limits, update rules and historical validation links remain here.
+> Full reference for the MiniMax Code code security plugin: installation, configuration, tools, limits and troubleshooting. The [usage guide](USAGE.en.md) has the step by step; this document lists every field and parameter.
 
-# dsh-code-security
+# mcode-code-security
 
-![dsh-code-security CloudPilot plugin cover](https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/assets/cover-cloudpilot.png)
+Inspect code and Git changes from MiniMax Code, review finding evidence and verify fixes.
+Built-in rules run locally and can be complemented by Semgrep, Betterleaks and OSV, with
+findings, skips and incomplete checks reported separately.
 
-Inspect code and Git changes from DSH, review finding evidence and verify fixes. Built-in local rules can be complemented by Semgrep, Betterleaks and OSV, with findings, skips and incomplete checks reported separately.
-
-[![npm](https://img.shields.io/npm/v/dsh-code-security)](https://www.npmjs.com/package/dsh-code-security) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-downloads.svg)](https://www.npmjs.com/package/dsh-code-security) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-total-downloads.svg)](https://www.npmjs.com/package/dsh-code-security)
-
-[Download statistics](https://github.com/STARDUSTLC666/dsh-suite/blob/npm-downloads/README.md)
-
-Feedback and contributions are welcome: report [issues](https://github.com/efcunha/dsh-suite/issues) or submit [pull requests](https://github.com/efcunha/dsh-suite/pulls).
-
-Open the workbench from the native DSH sidebar. See the [workbench guide](WORKBENCH.md) for configuration and operating boundaries.
+[Usage guide](USAGE.en.md) · [Guia de uso (Português)](REFERENCE.pt-BR.md) · [Changelog](../CHANGELOG.md) · [Validation history](VALIDATION.md)
 
 ## What it does
 
 - Scan files, directories or Git diffs with locations and code evidence.
-- Inspect new findings, coverage and redacted evidence in DSH Settings, then recheck fixes.
-- Optionally use Betterleaks for secrets, Semgrep CE for data flow and OSV for dependency advisories.
-- Export Markdown/SARIF, maintain baselines, and opt into quiet per-project change checks.
+- Separate already accepted problems (the baseline) from new problems, with a severity
+  gate driven by a threshold.
+- Optionally use Betterleaks for secrets, Semgrep CE for data flow and OSV for dependency
+  advisories.
+- Export SARIF 2.1.0 or Markdown, keep baselines, and review the Git diff with hardened
+  Git invocations.
+- Write only with user approval: project policy, baseline and export with a destination
+  file.
 
-## Installing on DSH
+## Installing on MiniMax Code
 
-This plugin ships as an npm package and can be installed in the DSH **desktop** profile (local app) or the
-**web** profile (DSH web).
+The plugin is a local MiniMax Code package: the Desktop reads the user's plugin folder and
+starts the `mcode-code-security` MCP server (stdio).
 
-**Desktop profile:**
-
-```bash
-dsh plugin --profile desktop add dsh-code-security
-```
-
-**Web profile:**
-
-```bash
-dsh plugin --profile web add dsh-code-security
-```
-
-From the UI, the equivalent is **Plugins → Add plugin** with the package name. **Restart the DSH** after
-installing: the profile composition is rebuilt on boot.
-
-Host requirement: DSH `>=0.2.2-rc.3`.
-
-### npm version vs this repository
-
-The command above installs the **latest version published on npm**, which may be **older** than the code in
-this repository — check `npm view dsh-code-security version` and compare it with the `version` in this package's
-`package.json`. To run exactly the code here, install the local folder with `link:`, which creates a
-symbolic link to the folder and loads the code from there, with no rebuild and nothing published:
+The source code lives in `D:\Projetos\mcode-suite\packages\code-security`. From the
+`mcode-suite` root:
 
 ```bash
-dsh plugin --profile desktop add link:/absolute/path/dsh-suite/packages/code-security
-dsh plugin --profile web    add link:/absolute/path/dsh-suite/packages/code-security
+npm run build            # packages the plugins into plugins/<package>/
+npm run install:plugins  # copies them to C:\Users\ECUNHA\.minimax\plugins
 ```
 
-The suite's complete guide (package matrix, local install, removal, update and verification) is in
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+The target is `C:\Users\ECUNHA\.minimax\plugins\mcode-code-security` (the name comes
+from the plugin manifest). After installing, the MCP server tools enter the catalog of the
+next session.
 
 ## Start using it
 
-1. In the target repository session, choose the whole project or current Git changes.
-2. For example: “Review these changes for security issues; report concrete triggers and code evidence.”
-3. Open Code security in the sidebar and inspect file locations, rules and evidence; prepare optional scanners separately.
-4. Recheck the same scope after fixing it, keeping false-positive reasons and unresolved human decisions.
+1. In the target repository session, choose the whole project or the current Git changes.
+2. Ask the assistant, for example: "Review these changes for security issues; report
+   concrete triggers and code evidence."
+3. The assistant calls `secure_scan` (local code), `secure_diff` (changes) or
+   `secure_deps` (dependencies), depending on the request.
+4. Recheck the same scope after fixing it, with `secure_fix_verify`, keeping false-positive
+   reasons and unresolved human decisions open.
 
-## Requirements and configuration
+## Tools
 
-Built-in rules run locally by default. Optional programs are installed by the user; basic checks work without them. Online dependency audits require an explicit mode choice, and automatic checks are off by default. Complete detected credentials are redacted before return, persistence and export.
+| Tool | Parameters | Returns |
+| :-- | :-- | :-- |
+| `secure_scan` | `target`, `engines`, `remote` | Severity counts, findings, `newFindings`, `acceptedFindings`, `passed`, `failOn` |
+| `secure_diff` | `base`, `staged`, `target`, `includeUntracked`, `engines` | Same shape as `secure_scan`, limited to added lines |
+| `secure_fix_verify` | `target`, `engines` | `closed`, `remaining`, `fresh`, `passed` |
+| `secure_report` | — | Last scan state, policy, coverage, `byRule`, `byFile`, history |
+| `secure_export` | `format`, `path` | SARIF or Markdown text and the written path |
+| `secure_baseline` | `reason` (required) | State file, `acceptedCount` and the baseline |
+| `secure_deps` | `target`, `audit` | Dependency inventory, risks and OSV advisories |
+| `secure_policy_show` | — | Policy file and the policy in force |
+| `secure_policy_set` | `policy` (complete JSON) | Written file and the normalized policy |
+| `secure_health` | — | Limits, severity gate, state directory, engines and OSV cache |
 
-Detailed configuration, tool arguments and troubleshooting are in the [usage guide](USAGE.en.md). For standalone development, follow the Node requirement in [package.json](../package.json).
+## Configuration
 
-## Documentation
+User JSON file, outside the installed package:
 
-- [Usage and troubleshooting](USAGE.en.md)
-- [Changelog](../CHANGELOG.md)
-- [Validation scope and history](VALIDATION.md)
-- [Report a problem or suggest a feature](https://github.com/efcunha/dsh-suite/issues)
+- `~/.mcode-suite/code-security.json` (default);
+- `MCODESUITE_CODE_SECURITY_CONFIG` — alternative path;
+- `MCODESUITE_HOME` — changes the base folder from `~/.mcode-suite`.
 
-## Plugin updates
+| Field | Type | Default | Range / note |
+| :-- | :-- | :-- | :-- |
+| `engines` | `string[]` | `["builtin"]` | `builtin`, `betterleaks`, `semgrep`; at least one |
+| `enginePaths` | object | `{}` | Keys `betterleaks`, `semgrep`, `osv` → executable path |
+| `engineTimeoutMs` | number | `60000` | 1000 to 180000 |
+| `osvDatabaseDir` | string | — | Directory of the offline OSV cache |
+| `maxFiles` | number | `5000` | Clamped to 10 to 100000 |
+| `maxFileBytes` | number | `2097152` | Clamped to 65536 to 20971520 bytes |
+| `failOn` | string | `medium` | `critical`, `high`, `medium`, `low` |
+| `stateDir` | string | `~/.mcode-suite/code-security-state/<workspace>` | A relative path resolves from the session workspace |
+| `stateDirRelative` | — | — | Derived; marks `stateDir` as relative |
+| `remoteHost` | string | — | `user@host`; enables remote mode |
+| `remoteUser` | string | — | Used when `remoteHost` has no `@` |
+| `remoteKeyPath` | string | — | SSH key; expands `~` |
+| `remotePort` | number | `22` | 1 to 65535 |
+| `remoteCommand` | `string[]` | `["sudo","-n","stackctl","shell","--"]` | Remote command prefix |
+| `remoteSshPath` | string | — | SSH client; defaults to the system OpenSSH |
+| `remoteSshOptions` | `string[]` | `[]` | Extra `ssh -o` options |
+| `remoteContainer` | string | — | Required when `remoteHost` is set |
+| `remotePath` | string | `/app` | Absolute path inside the container |
 
-Requires DSH 0.2.2-rc.3 or newer. Update controls sit at the bottom of the existing workbench, or native plugin details for plugins without a workbench. Checks, release notes and preferences expand in place, with no separate update page or settings menu. Automatic checks are on by default; **automatic installation is off by default**. Only explicit opt-in permits compatible updates (compatible minor and patch updates by default, or patch-only if configured) while idle with no unsaved changes. Preferences are independent, with per-plugin disable, deferral and ignore controls. No forced DSH restart or upgrade, and local-source installations stay unchanged. Suite components explain and operate on the whole Suite in the same footer.
+State (baseline, coverage, history) defaults to
+`~/.mcode-suite/code-security-state/<workspace>` — in the user folder, never inside the
+installed package.
 
-Older releases need one manual update in native plugin management to acquire these controls. Publishing to npm does not replace an existing user installation.
+## Project policy
+
+The `.code-security.json` file at the workspace root, with `version`, `exclude`,
+`ignore` and `failOn`. It is read by `secure_policy_show` and written by
+`secure_policy_set`, which replaces the whole policy and requires approval. Limits: a
+regular file inside the workspace, up to 256 KiB, 256 exclude patterns, 512 ignore rules,
+1,024 characters per glob and 32 KiB in total.
+
+## Scan scope
+
+The target must stay inside the session workspace. The workspace comes from the MCP
+server's working directory or from the `MCODESUITE_WORKSPACE` variable; a target outside
+it is refused, and symbolic links or junctions are not traversed.
+
+## Approval
+
+`secure_policy_set`, `secure_baseline` and `secure_export` with a `path` go through the
+gate. The first call returns `CONFIRMACAO NECESSARIA` and the reason; the operation only
+runs when the same tool is called again with `confirm: true`, after the user confirms.
+`secure_baseline` requires a `reason`.
+
+## Engines
+
+`builtin` is always available (more than 40 rules, local, no network). `betterleaks` and
+`semgrep` are optional external binaries, installed by the user and never by the plugin. A
+missing engine, one that fails or one that hits the timeout does not produce a pass:
+coverage stays marked as not completed. OSV is used by `secure_deps` in `offline` mode
+(local cache) or `online` mode (an OSV query with the package name and version).
+
+## Outputs
+
+- **SARIF 2.1.0** — `version`, `$schema`, `runs`, the plugin driver, the rules and the
+  results with `file:line` and `partialFingerprints`.
+- **Markdown** — a table with severity, rule, CWE, file:line and description.
 
 ## License
 

@@ -1,83 +1,64 @@
-**Português (BR)** · [English](README.en.md)
+**Português (Brasil)** · [English](README.en.md)
 
 # Code Security
 
-> **Enxergue os problemas de segurança nas alterações, localize a fatia de evidência e feche o ciclo revalidando a correção.**
+> **Enxergue os problemas de segurança nas alterações, mostre a evidência e feche o ciclo revalidando a correção.**
 
-DeepSeek Harness (`>=0.2.2-rc.3`) estação de trabalho de segurança de código: por padrão o **OP-SEC, radar de precisão** (corpo de cerâmica morna + visor OLED de situação + matriz de 24 LEDs + câmara de microscopia do código, com 1 tecla para voltar à lista clássica), com 13 temas × 8 fontes de duas camadas embutidos.
+Plugin de segurança de código para o **MiniMax Code**: expõe dez ferramentas MCP que
+varreram o workspace da sessão em busca de injeção, segredos e criptografia fraca, revisam
+o diff do Git, auditam dependências, mantêm uma linha de base e exportam o resultado em
+SARIF ou Markdown.
 
-[![npm](https://img.shields.io/npm/v/dsh-code-security)](https://www.npmjs.com/package/dsh-code-security) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-downloads.svg)](https://www.npmjs.com/package/dsh-code-security) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-code-security-total-downloads.svg)](https://www.npmjs.com/package/dsh-code-security)
+**[Recursos](#recursos) · [Instalação no MiniMax Code](#instalação-no-minimax-code) · [Como usar](#como-usar) · [Configuração](#configuração) · [Referência completa](docs/REFERENCE.pt-BR.md)**
 
-**[Principais recursos](#principais-recursos) · [Instalação no DSH](#instalação-no-dsh) · [Como usar](#como-usar) · [Referência completa](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.pt.md)**
+## Recursos
 
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-ptbr-mobile-dark.svg">
-  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-ptbr-mobile-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-ptbr-dark.svg">
-  <img src="https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/workflow-ptbr-light.svg" alt="Enxergue os problemas de segurança nas alterações e confira o resultado da correção. · Fluxo ilustrado" width="100%">
-</picture>
-
-## Principais recursos
-
-| Módulo | Principais características |
+| Módulo | Principais capacidades |
 | :--- | :--- |
-| **OP-SEC, radar de precisão** | O visor OLED à esquerda mostra a nota de segurança e a telemetria; a matriz de 24 LEDs clicáveis à direita acende por severidade; a câmara de microscopia abaixo exibe o código com problema e a sugestão de correção CWE; 1 tecla para voltar à lista clássica |
-| **Varredura estática local e revisão de alterações** | Mais de 40 regras de segurança prontas para usar, com varredura de arquivo único, repositório inteiro ou alterações incrementais do Git, e integração opcional com Betterleaks / Semgrep CE |
-| **Auditoria de dependências e arquivo de relatórios** | Verificação offline do manifesto de dependências ou consulta de vulnerabilidades no OSV, com exportação em Markdown ou SARIF |
-| **Ciclo de revalidação da correção e aparência** | A câmara de microscopia copia o prompt de correção em um clique para o assistente aplicar, e um segundo clique em "revalidar correção" confirma que o problema fechou sem regressão; `? guia` embutido, 13 temas × 8 fontes |
+| **Varredura estática local** | Mais de 40 regras prontas para usar (injeção, desserialização, criptografia, segredos, configuração perigosa), sobre o workspace inteiro, um arquivo ou um diretório |
+| **Revisão do diff do Git** | Só entram no relatório as linhas adicionadas; o Git é chamado sem filtros externos e sem o `.gitattributes` do worktree — quando não dá para isolar isso com segurança, a revisão é marcada como incompleta em vez de entregar um diff não endurecido |
+| **Auditoria de dependências** | Inventário offline dos manifestos e lockfiles ou consulta ao OSV (`audit: offline` ou `online`), sem executar gerenciador de pacotes nem script de instalação |
+| **Linha de base e gate de severidade** | Os problemas aceitos ficam registrados; o gate `passed` considera apenas os achados novos, e o limiar `failOn` decide o resultado |
+| **Exportação SARIF / Markdown** | SARIF 2.1.0 para o pipeline e Markdown para leitura rápida |
+| **Escrita sob aprovação** | `secure_policy_set`, `secure_baseline` e `secure_export` com `path` só executam depois da confirmação do usuário |
 
-<details>
-<summary>Ver a marca CloudPilot do dsh-code-security</summary>
+## Instalação no MiniMax Code
 
-![marca CloudPilot do dsh-code-security](https://raw.githubusercontent.com/efcunha/dsh-suite/main/packages/code-security/docs/assets/intro/brand-cloudpilot.webp)
+O plugin é um **pacote local do MiniMax Code**. O Desktop lê a pasta de plugins do usuário
+e sobe o servidor MCP `mcode-code-security` (stdio), cujas ferramentas entram no catálogo
+de ferramentas da **sessão seguinte**.
 
-Ilustração de marca do dsh-code-security, com o elemento visual CloudPilot.
-
-</details>
-
-## Instalação no DSH
-
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
-
-**Perfil desktop:**
+O código-fonte fica em `D:\Projetos\mcode-suite\packages\code-security`. Para instalar
+— ou reinstalar depois de mexer no código —, na raiz do `mcode-suite`:
 
 ```bash
-dsh plugin --profile desktop add dsh-code-security
+npm run build            # empacota os plugins em plugins/<pacote>/
+npm run install:plugins  # copia para C:\Users\ECUNHA\.minimax\plugins
 ```
 
-**Perfil web:**
-
-```bash
-dsh plugin --profile web add dsh-code-security
-```
-
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
-
-Requisito do host: DSH `>=0.2.2-rc.3`.
-
-### Versão do npm × versão deste repositório
-
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-code-security version` e compare com a `version` do `package.json` deste pacote.
-Para rodar exatamente o código daqui, instale a pasta local por `link:`, que cria um link simbólico para a
-pasta e carrega o código de lá, sem recompilar e sem publicar:
-
-```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/code-security
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/code-security
-```
-
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+O `npm run install:plugins` substitui o conteúdo de
+`C:\Users\ECUNHA\.minimax\plugins\mcode-code-security` pelo pacote recém-empacotado:
+a pasta de destino tem o nome declarado no manifesto do plugin.
 
 ## Como usar
 
-1. **Inicie a varredura**: abra **Segurança de código** na barra lateral e escolha o workspace; clique na tecla coral **"▶ Verificar código"** ou em **"Verificar alterações"** (as regras embutidas funcionam sem nenhuma dependência externa).
-2. **Localize no radar e inspecione**: veja a nota de situação no visor OLED, clique na **matriz de 24 LEDs** ou filtre por severidade nas teclas mecânicas, e confira na câmara de microscopia o `arquivo:linha`, a fatia de código e a sugestão de CWE.
-3. **Entregue a correção ao assistente em 1 clique**: clique em "copiar prompt de correção", cole no chat do projeto e deixe o assistente aplicar a correção com o contexto do projeto.
-4. **Revalide e archive**: depois da correção, clique em **"Revalidar correção"** no mesmo escopo, confirme que o problema fechou e que não apareceu risco novo, e exporte o relatório SARIF ou Markdown se precisar.
+A Skill `code-security` do próprio plugin descreve o procedimento; na prática, a conversa
+com o assistente é o ponto de entrada:
+
+1. **Diagnóstico**: peça para rodar `secure_health` — ele confirma o diretório de estado, o
+   gate de severidade, os limites de varredura e se os motores opcionais estão instalados.
+   Não faz requisição de rede.
+2. **Escolha a rota** pelo que você pediu:
+   - código local — `secure_scan { "target": "src" }` (ou `{}` para o workspace inteiro);
+   - alterações do Git — `secure_diff { "base": "HEAD" }`, `{ "staged": true }` para a área
+     de stage ou `{ "includeUntracked": true }` para incluir arquivos novos;
+   - dependências — `secure_deps { "audit": "none" }` faz o inventário offline dos
+     manifestos e lockfiles.
+3. **Leia a evidência**: a resposta traz contagem por severidade, achados com
+   `arquivo:linha` e a lista de problemas novos fora da linha de base.
+4. **Corrija e revalide**: depois da correção, rode `secure_fix_verify` **no mesmo escopo e
+   com os mesmos motores** — somente uma reverificação completa encerra achados.
+5. **Arquive**: `secure_export` grava a última varredura em SARIF ou Markdown.
 
 ### Exemplos de conversa
 
@@ -85,49 +66,51 @@ O guia completo da suíte (matriz de pacotes, instalação local, remoção, atu
 - **Varrer o repositório inteiro**: `Verifique os problemas de segurança de código deste projeto, ordenando por risco alto e dando sugestões de correção`
 - **Corrigir e revalidar**: `Corrija os problemas de alto risco da última checagem de segurança e depois revalide no mesmo escopo para confirmar que zerou`
 
-## Varredura de código remoto
+## Configuração
 
-Quando o código de produção só existe **dentro de contêineres** em um servidor remoto, a varredura pode ser feita por SSH, sem trazer o código para a máquina local. Configure no `cordis.patch.yml` do perfil:
+A configuração do plugin fica em um arquivo JSON do usuário, fora do pacote instalado:
 
-```yaml
-- id: code-security
-  name: 'dsh-code-security'
-  config:
-    maxFiles: 5000
-    failOn: medium
-    remoteHost: admin@86.48.21.112
-    remoteKeyPath: 'C:\Users\ECUNHA\.ssh\id_ed25519_contabo'
-    remoteContainer: cip-api
-    remotePath: /app/src
-```
+- `~/.mcode-suite/code-security.json` (padrão);
+- ou o caminho apontado por `MCODESUITE_CODE_SECURITY_CONFIG`;
+- a pasta base pode ser trocada com `MCODESUITE_HOME`.
 
-Depois é só pedir a varredura com o escopo remoto:
+Campos aceitos: `engines`, `enginePaths`, `engineTimeoutMs`, `osvDatabaseDir`,
+`maxFiles`, `maxFileBytes`, `failOn`, `stateDir` e o bloco de varredura remota
+(`remoteHost`, `remoteUser`, `remoteKeyPath`, `remotePort`, `remoteCommand`,
+`remoteSshPath`, `remoteSshOptions`, `remoteContainer`, `remotePath`).
 
-```json
-{ "remote": { "container": "cip-api", "path": "/app/src" } }
-```
+O estado (linha de base, cobertura, histórico) fica por padrão em
+`~/.mcode-suite/code-security-state/<workspace>`, na pasta do usuário — nunca dentro do
+pacote instalado. Um `stateDir` relativo (por exemplo `.code-security`) grava o estado
+junto do projeto.
 
-- O plugin coleta os arquivos de dentro do contêiner por `podman exec` e aplica **as mesmas regras** da varredura local; o resultado sai com o prefixo `contêiner:caminho/`.
-- O prefixo `remoteCommand` precisa apontar para o comando real do daemon. Em stacks rootless de Podman, o runtime fica dentro do `stackctl` e o usuário padrão não enxerga contêiner nenhum: chame `sudo -n stackctl shell -- podman …`.
-- `secure_health` verifica a conexão e mostra se o caminho dentro do contêiner está legível.
+A **política do projeto** é o arquivo `.code-security.json` na raiz do workspace
+(`exclude`, `ignore` e `failOn`), lido por `secure_policy_show` e gravado por
+`secure_policy_set`.
+
+O alvo da varredura precisa estar dentro do workspace da sessão — o workspace vem do
+diretório de trabalho do servidor MCP ou da variável `MCODESUITE_WORKSPACE`, e um alvo
+fora dele é recusado.
+
+Detalhe de cada campo, limites e diagnóstico de erros: [referência completa](docs/REFERENCE.pt-BR.md).
 
 ## O que saber antes de começar
 
-- Betterleaks, Semgrep CE e OSV são melhorias opcionais; a varredura estática, sozinha, não prova que o código está livre de vulnerabilidades.
-- A varredura local e a remota nunca escrevem no código: elas apenas leem, registram o estado e produzem relatórios.
-- Configuração completa, ferramentas e diagnóstico de erros em [Referência completa](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.pt.md).
+- `builtin` está sempre disponível; `betterleaks` e `semgrep` são binários externos
+  opcionais, **instalados por conta própria** — o plugin nunca instala scanner.
+- Um motor ausente, que falhe ou atinja o tempo limite **não** produz aprovação: a
+  cobertura fica marcada como não concluída.
+- A varredura nunca escreve no código: ela apenas lê, registra o estado e produz relatórios.
+- Resultado incompleto não é aprovação de segurança. Diga o que a ferramenta devolveu —
+  contagem por severidade, arquivos varridos e cobertura — em vez de afirmar que o código
+  está seguro.
 
-## Atualização do plugin
+## Documentação
 
-Confira atualizações na estação de trabalho ou na parte de baixo da página nativa do plugin. A verificação é automática por padrão, **a instalação automática não é**; componentes gerenciados pela Suite acompanham a atualização do pacote inteiro.
+- [Guia de uso](docs/USAGE.md) · [Referência completa](docs/REFERENCE.pt-BR.md)
+- [Usage guide (English)](docs/USAGE.en.md) · [Full reference (English)](docs/REFERENCE.en.md)
+- [Registro de mudanças](CHANGELOG.md) · [Histórico de validação](docs/VALIDATION.md)
 
-## Documentação e feedback
+## Licença
 
-- [Uso, configuração e limites completos](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/REFERENCE.pt.md) · [Registro de mudanças](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/CHANGELOG.md) · [Histórico de validação](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/docs/VALIDATION.md)
-- Contribua com Star, [Issues](https://github.com/efcunha/dsh-suite/issues) e [PRs](https://github.com/efcunha/dsh-suite/pulls) (no feedback, informe a versão e os passos de reprodução e remova credenciais).
-
-## License
-
-[MIT](https://github.com/efcunha/dsh-suite/blob/main/packages/code-security/LICENSE)
-
-<a id="dependencias-e-configuracao"></a>
+[MIT](LICENSE)

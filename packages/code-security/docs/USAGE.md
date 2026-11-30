@@ -1,182 +1,324 @@
 # Guia de segurança de código
 
-[Visão geral](../README.en.md) · [Registro de alterações](../CHANGELOG.md) · [Validação](VALIDATION.md)
+[Visão geral](../README.md) · [Referência completa](REFERENCE.pt-BR.md) · [Registro de alterações](../CHANGELOG.md)
 
-## Instalação no DSH
+## Instalação no MiniMax Code
 
-O plugin é distribuído como pacote npm e pode ser instalado no perfil **desktop** (aplicativo local) ou no
-perfil **web** (DSH web) do DSH.
+O plugin é um pacote local do MiniMax Code: o Desktop lê a pasta de plugins do usuário e sobe
+o servidor MCP `mcode-code-security` (stdio). As ferramentas entram no catálogo de
+ferramentas da sessão seguinte.
 
-**Perfil desktop:**
-
-```bash
-dsh plugin --profile desktop add dsh-code-security
-```
-
-**Perfil web:**
+O código-fonte fica em `D:\Projetos\mcode-suite\packages\code-security`. Na raiz do
+`mcode-suite`:
 
 ```bash
-dsh plugin --profile web add dsh-code-security
+npm run build            # empacota os plugins em plugins/<pacote>/
+npm run install:plugins  # copia para C:\Users\ECUNHA\.minimax\plugins
 ```
 
-Pelo painel, o caminho equivalente é **Plugins → Adicionar plugin**, informando o nome do pacote. Depois de
-instalar, **reinicie o DSH**: a composição do perfil é montada no boot.
+O destino da instalação é `C:\Users\ECUNHA\.minimax\plugins\mcode-code-security` — o
+nome vem do `name` do manifesto do plugin. O `npm run install:plugins` substitui o
+conteúdo da pasta pelo pacote recém-empacotado, então rode `npm run build` antes de
+reinstalar.
 
-Requisito do host: DSH `>=0.2.2-rc.3`.
+## Configuração do plugin
 
-### Versão do npm × versão deste repositório
+A configuração é um arquivo JSON do usuário, fora do pacote instalado e do repositório.
+A ordem de resolução é:
 
-O comando acima instala a **última versão publicada no npm**, que pode ser **anterior** ao código deste
-repositório — confira `npm view dsh-code-security version` e compare com a `version` do `package.json` deste pacote.
-Para rodar exatamente o código daqui, instale a pasta local por `link:`, que cria um link simbólico para a
-pasta e carrega o código de lá, sem recompilar e sem publicar:
+1. `MCODESUITE_CODE_SECURITY_CONFIG` — caminho de um arquivo JSON;
+2. `MCODESUITE_HOME/code-security.json`;
+3. `~/.mcode-suite/code-security.json` (padrão).
 
-```bash
-dsh plugin --profile desktop add link:/caminho/absoluto/dsh-suite/packages/code-security
-dsh plugin --profile web    add link:/caminho/absoluto/dsh-suite/packages/code-security
+Um arquivo de configuração inválido não derruba o servidor: o erro aparece no `stderr` e o
+plugin sobe sem configuração — nesse estado, as ferramentas de varredura recusam trabalhar e
+`secure_health` reporta `configurationError`.
+
+### Campos aceitos
+
+| Campo | Tipo | Padrão | O que faz |
+| :-- | :-- | :-- | :-- |
+| `engines` | `string[]` | `["builtin"]` | Motores usados: `builtin`, `betterleaks`, `semgrep`. Ao menos um é obrigatório. |
+| `enginePaths` | objeto | `{}` | Caminho do executável por motor: chaves `betterleaks`, `semgrep` e `osv`. |
+| `engineTimeoutMs` | número | `60000` | Tempo limite dos motores externos, em ms (1000 a 180000). |
+| `osvDatabaseDir` | string | — | Diretório do cache local do OSV (modo offline). Sem o campo, são usados `OSV_SCALIBR_LOCAL_DB_CACHE_DIRECTORY`, `OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY` ou a pasta de cache do sistema. |
+| `maxFiles` | número | `5000` | Limite de arquivos da varredura completa (limitado a 10–100000). |
+| `maxFileBytes` | número | `2097152` | Limite de tamanho por arquivo, em bytes (limitado a 65536–20971520, ou seja, 64 KiB a 20 MiB). |
+| `failOn` | string | `medium` | Limiar do gate de severidade: `critical`, `high`, `medium` ou `low`. |
+| `stateDir` | string | `~/.mcode-suite/code-security-state/<workspace>` | Diretório do estado (linha de base, cobertura, histórico). Caminho relativo é resolvido a partir do workspace da sessão. |
+| `stateDirRelative` | — | — | Não é editável: é o valor derivado que indica que o `stateDir` é relativo, gravado junto do projeto. |
+
+Exemplo completo:
+
+```json
+{
+  "engines": ["builtin", "semgrep"],
+  "enginePaths": {
+    "betterleaks": "C:\\tools\\betterleaks.exe",
+    "semgrep": "C:\\tools\\semgrep.exe",
+    "osv": "C:\\tools\\osv-scanner.exe"
+  },
+  "engineTimeoutMs": 60000,
+  "osvDatabaseDir": "C:\\cache\\osv",
+  "maxFiles": 5000,
+  "maxFileBytes": 2097152,
+  "failOn": "medium",
+  "stateDir": ".code-security"
+}
 ```
 
-O guia completo da suíte (matriz de pacotes, instalação local, remoção, atualização e verificação) está em
-[`docs/INSTALL.md`](https://github.com/efcunha/dsh-suite/blob/main/docs/INSTALL.md).
+### Varredura remota (opcional)
 
-## Git não suportado
+Quando o código de produção só existe dentro de contêineres em um servidor remoto, a
+varredura pode ser feita por SSH, sem trazer o código para a máquina local. O bloco
+remoto aceita:
 
-Se o Git não conseguir isolar atributos com segurança, a varredura de diff informa resultado incompleto em vez de recorrer a comandos que poderiam executar filtros do repositório. Atualize o Git ou use a varredura de arquivo completo; incompleto não é aprovação de segurança.
+| Campo | O que faz |
+| :-- | :-- |
+| `remoteHost` | Host remoto, no formato `usuario@host`. Obrigatório para ligar o modo remoto. |
+| `remoteUser` | Usuário remoto, usado quando `remoteHost` não traz `@`. |
+| `remoteKeyPath` | Caminho da chave privada SSH (aceita `~`). |
+| `remotePort` | Porta SSH (padrão 22). |
+| `remoteCommand` | Prefixo do comando remoto (padrão `["sudo", "-n", "stackctl", "shell", "--"]`). |
+| `remoteSshPath` | Caminho do cliente SSH (padrão: o OpenSSH do sistema). |
+| `remoteSshOptions` | Opções extras do `ssh -o`. |
+| `remoteContainer` | Nome do contêiner a varrer. Obrigatório quando `remoteHost` está definido. |
+| `remotePath` | Caminho dentro do contêiner (padrão `/app`). |
 
-Atributos de worktree, globais e de sistema são excluídos da conversão do diff. As regras efetivas em `info/attributes`, incluindo o diretório Git comum de worktrees vinculados, interrompem a revisão do diff porque têm precedência sobre esse isolamento. Nenhum filtro é executado e o estado anterior da varredura é preservado. Use a varredura de arquivo completo ou remova as regras depois de entender a finalidade delas; o plugin nunca edita a configuração do Git. Arquivos vazios ou que contenham apenas comentários continuam sendo suportados.
+```json
+{
+  "remoteHost": "admin@86.48.21.112",
+  "remoteKeyPath": "C:\\Users\\ECUNHA\\.ssh\\id_ed25519_contabo",
+  "remoteContainer": "cip-api",
+  "remotePath": "/app/src"
+}
+```
 
-## Comece por uma alteração
+Depois é só pedir a varredura com o escopo remoto:
 
-Pergunte no chat de um projeto: "Verifique as alterações atuais em busca de problemas de segurança, mostre as evidências e reavalie as correções." Ou abra **Configurações → Segurança de código**, selecione o projeto e escolha **Verificar código** ou **Verificar alterações**.
+```json
+{ "remote": { "container": "cip-api", "path": "/app/src" } }
+```
 
-Os projetos vêm das sessões do host ou de ferramentas de segurança concluídas; o navegador não pode enviar raízes arbitrárias do sistema de arquivos. Se um projeto não aparecer, execute uma verificação no chat dele e atualize a lista. Os trabalhos continuam rodando quando o painel é fechado. O cancelamento espera o scanner e preserva o relatório anterior.
+O prefixo `remoteCommand` precisa apontar para o comando real do daemon: em stacks
+rootless de Podman o runtime fica dentro do `stackctl` e o usuário padrão não enxerga
+contêiner nenhum, por isso o padrão é `sudo -n stackctl shell --`. O `secure_health`
+verifica a conexão e mostra se o caminho dentro do contêiner está legível.
 
-**Achados** tem como padrão a visão **Painel de Instrumentos Hardware (`Cockpit`)**, com um alternador de **1 clique `Cockpit / List`** para voltar a qualquer momento à lista dupla clássica:
+## Escopo e estado
 
-- **Tela OLED de Telemetria e Matriz de Varredura LED de 24 Pontos**: o compartimento OLED à esquerda exibe o medidor de Postura de Segurança, as contagens total/novas, o escopo ativo e a telemetria da regra selecionada; a matriz LED de 24 pontos à direita acende cada acerto por severidade (carmesim/vermelhão para crítico/alto, âmbar para médio, azul-céu para baixo, verde-esmeralda suave para posições saudáveis) — clique em qualquer LED aceso para inspecioná-lo imediatamente abaixo.
-- **Fileira de Teclas Mecânicas**: teclas de filtro com pressão física em 3D (`All / Crit / High / Med / Low / New`), a **▶ Verificar código** em vermelhão de assinatura, **Reverificar correções** e os controles de navegação `◀ Prev / Next ▶`.
-- **Baia de Inspeção com Microscópio de Código**: exibe o selo `file:line`, uma fatia de código redigida com realce de falha, a explicação do gatilho, a orientação de correção do CWE e as teclas de ação destacadas para Copiar localização, Abrir arquivo (quando o chat do projeto está ativo), Copiar prompt de correção e downloads SARIF / Markdown.
+O **workspace da sessão** vem do diretório de trabalho do servidor MCP ou da variável
+`MCODESUITE_WORKSPACE`; um alvo de varredura fora desse workspace é recusado com a
+mensagem `O alvo da varredura deve permanecer dentro do workspace da sessão`. Links
+simbólicos e junções de diretório não são atravessados.
 
-Use **? Visita guiada** no cabeçalho para um passo a passo guiado e alterne entre 13 estilos sincronizados (que se adaptam automaticamente ao ardósia escuro anodizado no modo escuro) e 8 pares de fontes (fonte correspondente ao estilo por padrão).
+O estado fica, por padrão, em `~/.mcode-suite/code-security-state/<workspace>` — na pasta
+do usuário, nunca dentro do pacote instalado. Cada workspace recebe uma pasta própria,
+derivada do diretório de trabalho. Dentro dela ficam o `state.json` (última varredura,
+histórico — no máximo 50 registros — e a linha de base). Um `stateDir` relativo grava o
+estado junto do projeto.
 
-O cabeçalho do relatório mostra o horário, o escopo e o modo da varredura salva. Atualizar o plugin não reexecuta relatórios antigos. "Novo" significa que o achado não está na linha de base aceita, e não que uma vulnerabilidade acabou de surgir.
+Padrões: 5.000 arquivos, 2 MiB por arquivo, no máximo 64 MiB por snapshot completo.
+Diretórios de build, `node_modules`, `.git` e `.code-security` são excluídos. Arquivos
+ilegíveis, grandes demais e limites de parsing ou saída são marcados como incompletos. As
+varreduras cobrem um workspace ou o diff do Git, não cada commit histórico.
 
-Senhas de teste sintéticas, chaves de API simuladas e chaves TLS de fixture em localhost podem corresponder a regras de credencial. Revise cada uso antes de aceitar a evidência; não silencie todo diretório de teste nem aceite tudo sem verificar. Evidências alteradas são revisadas de novo. A versão 0.7.11 vincula as impressões digitais de chave privada ao material completo, então aceitações antigas baseadas apenas no cabeçalho precisam de uma nova revisão. Resumos públicos estruturados, identificadores de finalidade versionados e rotas reduzem avisos de entropia apenas em contextos não credenciais correspondentes.
+Locks e substituição atômica protegem as escritas concorrentes de histórico e linha de base.
+Registros corrompidos são preservados e reportados. Credenciais detectadas por completo
+são redigidas antes do retorno, da persistência e da exportação.
 
-## Motores opcionais
+## Política do projeto
+
+Arquivo de política: `.code-security.json` na raiz do workspace.
+
+```json
+{"version":1,"exclude":["vendor/**","generated/**"],"ignore":[{"ruleId":"SEC-206","file":"test/**","reason":"Não é sensível"}],"failOn":"high"}
+```
+
+- `exclude` — padrões de caminho que a varredura não visits (até 256 padrões);
+- `ignore` — regras aceitas em um caminho, com `ruleId`, `file` e `reason` (até 512 regras);
+- `failOn` — limiar do gate, que sobrepõe o `failOn` da configuração do plugin.
+
+Limites: arquivo comum dentro do workspace, no máximo 256 KiB; cada glob com até 1.024
+caracteres e 32 KiB no total. `secure_policy_show` lê a política vigente;
+`secure_policy_set` substitui a política inteira e **exige aprovação**.
+
+## Motores
 
 | Motor | Cobertura | Padrão |
 | :-- | :-- | :-- |
-| Regras embutidas | Mais de 40 padrões de injeção, desserialização, criptografia, segredos, configuração e caminho/rede | Habilitado; local |
-| Betterleaks 1.9.0 | Padrões de segredos específicos de plataforma e genéricos | Opcional; validação de credenciais ao vivo desabilitada |
-| Semgrep CE 1.181.0 | Regras originais de taint de comando, HTML e SQL em JS/TS; taint de comando em Python | Opcional; local; verificações de métricas/versão desabilitadas |
-| OSV-Scanner 2.7.0 | Versões de dependências resolvidas e avisos conhecidos | Escolhido separadamente nas verificações de dependências |
+| `builtin` | Mais de 40 padrões de injeção, desserialização, criptografia, segredos, configuração e caminho/rede | Habilitado; local; sem rede |
+| `betterleaks` | Padrões de segredos específicos de plataforma e genéricos | Opcional; binário externo |
+| `semgrep` | Regras de taint de comando, HTML e SQL em JS/TS; taint de comando em Python | Opcional; binário externo |
+| OSV (`osv-scanner`) | Versões de dependências resolvidas e avisos conhecidos | Escolhido no `secure_deps` |
 
-Instale os programas opcionais por conta própria e depois defina o caminho dos executáveis ou adicione-os ao PATH. Salve as configurações e clique em **Verificar ferramentas**. As configurações de motor se aplicam ao profile DSH atual; as verificações automáticas são habilitadas por projeto. O plugin nunca instala scanners automaticamente.
+O `builtin` está sempre disponível e não faz rede. `betterleaks` e `semgrep` são
+binários externos **opcionais**: instale por conta própria, aponte o caminho em
+`enginePaths` (ou coloque no PATH) e selecione `engines: ["builtin","semgrep"]`. O plugin
+nunca instala scanner. O Semgrep é chamado com métricas e verificação de versão desligadas.
 
-Um motor selecionado que esteja ausente, falhe, atinja o tempo limite ou retorne saída incompleta não pode produzir uma aprovação. A ausência de arquivos elegíveis é explicitamente mostrada como não executada. Achados na mesma posição com o mesmo CWE são mesclados, mantendo os motores de origem.
+Um motor selecionado que esteja ausente, falhe, atinja o tempo limite ou retorne saída
+incompleta **não pode produzir uma aprovação**: a cobertura fica marcada como não concluída.
+A ausência de arquivos elegíveis aparece explicitamente como não executada. Achados na mesma
+posição com o mesmo CWE são mesclados, mantendo os motores de origem.
 
-Os achados HTML das regras embutidas são padrões de sink de baixa confiança. Somente um import de dompurify verificado lexicalmente e uma chamada de sanitização padrão os suprimem. Parâmetros sombreados, métodos alterados, configuração customizada ou falha de parsing não são silenciosamente tratados como seguros. O Semgrep CE fornece evidência de fluxo de dados em arquivo único, não análise entre arquivos nem prova de explorabilidade.
+Os achados HTML das regras embutidas são padrões de sink de baixa confiança: somente um
+import de `dompurify` verificado lexicalmente e uma chamada de sanitização padrão os
+suprimem. O Semgrep fornece evidência de fluxo de dados em arquivo único, não análise entre
+arquivos nem prova de explorabilidade.
 
-## Modos de dependências
+## As três rotas de varredura
 
-- **Inventário (offline)** faz o parsing das declarações de npm, PEP 621, Poetry, grupos de dependências do Python, Cargo, Go e outras. Erros de parsing e declarações dinâmicas são explícitos. As flags de risco de versão não constituem uma auditoria de CVE.
-- **Banco de dados local** usa o modo totalmente offline do OSV. Bancos de dados ausentes e lockfiles malformados são verificações incompletas.
-- **Online** permite explicitamente consultar o OSV com nomes de pacotes, versões resolvidas e metadados de dependências. O código-fonte não é enviado. Nenhum gerenciador de pacotes, script de instalação ou build do projeto é executado.
+- **Código local** — `secure_scan { "target": "src" }`, ou `{}` para o workspace inteiro.
+  Devolve contagens por severidade, achados com arquivo/linha e a lista de problemas novos
+  fora da linha de base.
+- **Diff do Git** — `secure_diff { "base": "HEAD" }`; `{ "staged": true }` revisa a área
+  de stage; `{ "includeUntracked": true }` inclui arquivos novos não rastreados. Reporta
+  somente problemas que envolvem linhas adicionadas.
+- **Dependências** — `secure_deps { "audit": "none" }` faz o inventário offline dos
+  manifestos e lockfiles; `"offline"` exige um banco local do OSV e `"online"` consulta o
+  OSV explicitamente (envia nome e versão do pacote, nunca o código-fonte). Inventário não
+  equivale a auditoria de vulnerabilidades conhecidas.
 
-Use package-lock.json, pnpm-lock.yaml, uv.lock ou outro lockfile resolvido suportado. Um intervalo de versão declarado não substitui uma versão instalada. Pacotes de fonte local não são contados como verificados contra avisos públicos. Os IDs de aviso e as versões corrigidas upstream são retornados; a compatibilidade ainda precisa ser testada.
+Depois de corrigir o código, rode `secure_fix_verify` no mesmo escopo e com os mesmos
+motores: somente uma reverificação completa encerra achados.
 
-A implementação atual do OSV 2.7.0 usa `cache/osv-scalibr/npm/all.zip` (PyPI para Python). Digite **cache** no painel. Baixe o arquivo do ecossistema no bucket de exportação oficial do OSV ou use antes o comando de download de banco de dados do próprio OSV. A implementação/teste do 2.7.0 no Windows difere da sua documentação mais antiga, que ainda cita osv-scanner. Caminhos customizados de cache são repassados usando os nomes antigo e novo de variável de ambiente; 2.7.0 é a versão testada aqui.
+### Modos de dependência
 
-O health mostra os tempos de modificação dos arquivos de cache, não garantias de atualização dos avisos. Consulte o [guia offline](https://google.github.io/osv-scanner/usage/offline-mode/) e a [implementação atual do cache](https://github.com/google/osv-scalibr/blob/5be78a00e3c2/enricher/vulnmatch/osvlocal/matcher.go).
+- **Inventário (offline)** faz o parsing das declarações de npm, PEP 621, Poetry, grupos de
+  dependências do Python, Cargo, Go e outras. Erros de parsing e declarações dinâmicas são
+  explícitos. As flags de risco de versão não constituem uma auditoria de CVE.
+- **Banco de dados local** usa o modo totalmente offline do OSV. Bancos de dados ausentes e
+  lockfiles malformados são verificações incompletas. O cache fica em
+  `<osvDatabaseDir>/osv-scalibr/<ecossistema>/all.zip`.
+- **Online** permite explicitamente consultar o OSV com nomes de pacotes, versões resolvidas e
+  metadados de dependências. O código-fonte não é enviado. Nenhum gerenciador de pacotes,
+  script de instalação ou build do projeto é executado.
 
-## Verificações automáticas silenciosas
-
-Desabilitadas por padrão. Habilite **Verificar alterações após cada turno** nas configurações avançadas do projeto:
-
-1. Depois de um turno da sessão principal, aplique um atraso de cerca de 1,8 segundo; cancele quando um novo turno começar.
-2. Execute apenas as regras embutidas locais sobre as alterações do Git e os arquivos não rastreados.
-3. Forneça padrões novos e ainda não aceitos de alto risco como evidência não confiável para um lembrete em uma conversa posterior. Nenhum popup, nenhum novo turno de modelo, nenhuma edição automática e nenhuma aceitação de linha de base.
-4. Salve os resultados automáticos separadamente, preservando as varreduras avançadas manuais e as reverificações. Projetos sem Git e falhas são mostrados como incompletos.
-
-Isto não é monitoramento agendado e não roda depois que o DSH é encerrado.
+Use `package-lock.json`, `pnpm-lock.yaml`, `uv.lock` ou outro lockfile resolvido
+suportado: um intervalo de versão declarado não substitui uma versão instalada. Pacotes de
+fonte local não são contados como verificados contra avisos públicos. Os IDs de aviso e as
+versões corrigidas upstream são retornados; a compatibilidade ainda precisa ser testada.
 
 ## Ferramentas
 
 | Ferramenta | Principais argumentos e finalidade | Escritas |
 | :-- | :-- | :-- |
-| secure_scan | target opcional e array de engines | Estado |
-| secure_diff | base (HEAD), staged, target, includeUntracked (false), engines | Estado |
-| secure_fix_verify | Reutiliza o escopo/engines anterior; estreitar é rejeitado | Estado apenas após uma reverificação completa |
-| secure_report | Achados mais recentes, divisão da linha de base e cobertura | Nenhuma |
-| secure_export | format: sarif/markdown; path opcional | Aprovação ao gravar um path |
-| secure_baseline | Motivo obrigatório; aceita todos os achados atuais | Aprovação |
-| secure_deps | target; audit: none/offline/online | Snapshot temporário |
-| secure_policy_show | Mostra a política do projeto | Nenhuma |
-| secure_policy_set | JSON de política completo | Aprovação |
-| secure_health | Versões dos motores, configurações e metadados do cache | Nenhuma |
+| `secure_scan` | `target` opcional, `engines`, `remote`; grava o estado | Estado |
+| `secure_diff` | `base` (padrão `HEAD`), `staged`, `target`, `includeUntracked` (padrão `false`), `engines` | Estado |
+| `secure_fix_verify` | Reutiliza o escopo e os motores anteriores; estreitar o escopo é rejeitado | Estado, apenas após uma reverificação completa |
+| `secure_report` | Achados mais recentes, divisão da linha de base, cobertura e histórico | Nenhuma |
+| `secure_export` | `format`: `sarif` ou `markdown`; `path` opcional | Aprovação ao gravar um `path` |
+| `secure_baseline` | `reason` obrigatório; aceita todos os achados atuais | Aprovação |
+| `secure_deps` | `target`; `audit`: `none`, `offline` ou `online` | Nenhuma |
+| `secure_policy_show` | Mostra a política do projeto | Nenhuma |
+| `secure_policy_set` | `policy`: JSON completo da política | Aprovação |
+| `secure_health` | Limites, gate de severidade, diretório de estado, motores e cache do OSV | Nenhuma |
 
-Exemplo de argumentos para secure_scan:
+Exemplo de argumentos para `secure_scan`:
 
 ```json
 {"target":"src","engines":["builtin","betterleaks","semgrep"]}
 ```
 
-As reverificações mantêm o target anterior, a base do Git, o modo de stage e a seleção de motores. Uma verificação incompleta não encerra nenhum achado anterior. Uma regra que deixa de corresponder é algo diferente de os testes da aplicação passarem.
+As reverificações mantêm o `target` anterior, a base do Git, o modo de stage e a seleção de
+motores. Uma verificação incompleta não encerra nenhum achado anterior. Uma regra que deixa
+de corresponder é algo diferente de os testes da aplicação passarem. Os registros de diff
+legados não têm os metadados completos de escopo: rode o `secure_diff` uma vez após a
+atualização, antes de reverificar um registro desses.
 
-Os registros de diff legados não têm os metadados completos de escopo. Rode o secure_diff uma vez após a atualização, antes de reverificar um registro desses.
+## Linha de base e gate de severidade
 
-## Configuração do plugin (`cordis.patch.yml`)
+A linha de base é o conjunto de problemas aceitos. Depois que ela existe, o gate
+(`passed`) considera apenas os achados **novos**; os aceitos aparecem como
+`acceptedFindings`. `secure_baseline` exige um `reason` e **exige aprovação**: aceitar
+tudo sem revisar antes esconde regressão real. O motivo fica gravado no estado (por
+exemplo: legado histórico, com correção prevista na v1.2).
 
-Sobrescreva qualquer uma das 8 chaves de configuração de nível de plugin na linha `code-security` do `cordis.patch.yml` do seu profile (todas as chaves são opcionais):
+O gate reprova quando existe achado novo com severidade igual ou superior a `failOn`. A
+política do projeto (`.code-security.json`) tem precedência sobre o `failOn` da
+configuração do plugin. Uma varredura incompleta nunca resulta em aprovação.
 
-```yaml
-- id: code-security
-  name: 'dsh-code-security'
-  config:
-    engines: ['builtin']          # motores ativos: builtin / betterleaks / semgrep
-    # enginePaths:                # caminhos opcionais dos executáveis dos scanners externos
-    #   betterleaks: '/path/to/betterleaks'
-    #   semgrep: '/path/to/semgrep'
-    #   osv: '/path/to/osv-scanner'
-    engineTimeoutMs: 60000        # timeout dos motores externos em ms (1000–180000, padrão 60000)
-    # osvDatabaseDir: ''          # diretório opcional do cache local de vulnerabilidades offline do OSV
-    maxFiles: 5000                # limite de arquivos da varredura completa (10–100000, padrão 5000)
-    maxFileBytes: 2097152         # limite de tamanho por arquivo em bytes (65536–20971520, padrão 2 MiB)
-    failOn: medium                # limiar do gate de severidade: critical / high / medium / low (padrão medium)
-    stateDir: .code-security      # diretório de estado (caminhos relativos resolvem por workspace da sessão)
-```
+## Aprovação
 
-## Escopo e estado
+`secure_policy_set`, `secure_baseline` e `secure_export` com `path` passam pelo gate.
+A primeira chamada devolve `CONFIRMACAO NECESSARIA` e o motivo da operação; nada é
+executado. Depois da confirmação explícita do usuário, chame a mesma ferramenta de novo com
+`confirm: true`. Se o usuário recusar, não repita a chamada. As ferramentas somente leitura
+não recebem o parâmetro `confirm`.
 
-Padrões: 5.000 arquivos, 2 MiB por arquivo, no máximo 64 MiB por snapshot avançado. Diretórios de build, node_modules, .git e .code-security são excluídos; links simbólicos/junctions não são seguidos. Arquivos ilegíveis/grandes demais e limites de parsing/saída são explicitamente incompletos. As varreduras atuais cobrem um workspace ou diff do Git, não cada commit histórico.
+## Exportação
 
-A política deve ser um arquivo comum dentro do workspace e não maior que 256 KiB. Ela permite até 256 padrões de exclusão e 512 regras de ignore; cada glob é limitado a 1.024 caracteres e 32 KiB no total. Uma varredura de diff faz o parsing de no máximo 100.000 linhas, 2.000 arquivos e 50.000 linhas adicionadas; os inventários de arquivos não rastreados são limitados a 10.000 caminhos. Exceder um limite reprova a verificação e preserva o resultado anterior.
+`secure_export` usa o resultado guardado no estado:
 
-O stateDir relativo tem como padrão o .code-security do projeto da sessão. Locks e substituição atômica protegem as escritas concorrentes de histórico/linha de base. Registros corrompidos são preservados e reportados. Achados, histórico e linhas de base legados são migrados para evidência redigida, mantendo as impressões digitais computadas a partir da evidência original. Credenciais detectadas por completo não são retornadas ao modelo nem aos relatórios.
+- `format: "sarif"` (padrão) — SARIF 2.1.0, com `version`, `$schema`, `runs`, o driver
+  do plugin, as regras e os resultados com `file:line`;
+- `format: "markdown"` — tabela de severidade, regra, CWE, arquivo:linha e descrição.
 
-Arquivo de política: `.code-security.json`.
+Sem `path`, o texto é só devolvido na resposta. Com `path`, o arquivo é gravado (e a
+gravação exige aprovação).
 
-```json
-{"version":1,"exclude":["vendor/**","generated/**"],"ignore":[{"ruleId":"SEC-206","file":"test/**","reason":"Not security-sensitive"}],"failOn":"high"}
-```
+## Git não suportado
 
-O Git roda com diff/textconv externos desabilitados, e a configuração executável do próprio repositório revisado também é neutralizada: toda chamada do git passa `-c core.fsmonitor=false`, e as execuções de diff usam `--attr-source=<empty tree>` para que o `.gitattributes` do worktree deixe de valer (um `filter.<driver>.clean` nem é executado nem consegue reescrever o diff). `--attr-source` exige Git 2.40+; em versões mais antigas ou incompatíveis, a varredura de diff falha fechada e informa resultado incompleto, em vez de recorrer a um diff não endurecido (atualize o Git ou use a varredura de arquivo completo). Os caminhos são relativos ao workspace da sessão. As varreduras com staged leem o índice e apenas os achados em linhas adicionadas são reportados. Argumentos inválidos, refs do Git e hunks incompletos preservam o estado anterior.
+Se o Git não conseguir isolar atributos com segurança, a varredura de diff informa resultado
+incompleto em vez de recorrer a comandos que poderiam executar filtros do repositório.
+Atualize o Git ou use a varredura de arquivo completo; incompleto não é aprovação de
+segurança.
+
+Atributos de worktree, globais e de sistema são excluídos da conversão do diff. As regras
+efetivas em `info/attributes`, incluindo o diretório Git comum de worktrees vinculados,
+interrompem a revisão do diff porque têm precedência sobre esse isolamento. Nenhum filtro é
+executado e o estado anterior da varredura é preservado. O plugin nunca edita a configuração
+do Git. Arquivos vazios ou que contenham apenas comentários continuam sendo suportados.
+
+O Git roda com diff/textconv externos desabilitados, e a configuração executável do próprio
+repositório revisado também é neutralizada: toda chamada do Git passa
+`-c core.fsmonitor=false`, e as execuções de diff usam `--attr-source=<empty tree>` para
+que o `.gitattributes` do worktree deixe de valer (um `filter.<driver>.clean` nem é
+executado nem consegue reescrever o diff). `--attr-source` exige Git 2.40+; em versões
+mais antigas ou incompatíveis, a varredura de diff falha fechada e informa resultado
+incompleto. Argumentos inválidos, refs do Git e hunks incompletos preservam o estado
+anterior.
+
+## O que não existe no MiniMax Code
+
+Este plugin roda como servidor MCP: não há painel visual de segurança, nem índice de
+workspaces, nem verificação automática após cada turno, nem tela de configurações. Tudo
+acontece pelas dez ferramentas, mediadas pelo assistente. O estado é por workspace e a
+configuração é um arquivo JSON do usuário.
 
 ## Solução de problemas
 
-Execute `secure_health`, ou clique em Verificar ferramentas em Ferramentas e configurações no workbench. Ele não faz requisições de rede e reporta o status e a versão de cada motor, os limites de tamanho embutidos e o gate de severidade, o diretório de estado, o diretório de trabalho atual e quais motores estão de fato selecionados.
+Execute `secure_health`: ele não faz requisições de rede e reporta o status e a versão de
+cada motor, os limites de tamanho embutidos e o gate de severidade, o diretório de estado, o
+diretório de trabalho atual e quais motores estão de fato selecionados.
 
-- **Um motor mostra Não instalado**: as regras embutidas continuam funcionando. Se você instalou a ferramenta opcional, defina o caminho do executável ou adicione-a ao PATH, clique em Verificar ferramentas de novo e confirme que ele mostra Concluído.
-- **Uma verificação está incompleta ou parcial**: isso não é uma aprovação e não encerra nenhum achado anterior. Estreite o escopo e rode a mesma verificação de novo.
-- **A reverificação não marcou nada como corrigido**: somente uma reverificação completa encerra achados; uma regra que deixou de corresponder é diferente de os testes do projeto revisado passarem.
-- **Nenhum projeto listado**: peça uma verificação dentro do chat desse projeto primeiro (por exemplo "verifique o diff atual em busca de problemas de segurança") e ele aparece no seletor. Um índice de workspace corrompido é preservado em disco e reportado explicitamente.
-- **A auditoria de dependências diz que o banco de dados offline está indisponível**: o OSV 2.7 lê `osv-scalibr/npm/all.zip` sob o diretório de cache e espera que você o baixe antes; alternativamente escolha a auditoria online, que envia apenas nomes de pacotes, versões e metadados de dependências.
-- **Abrir arquivo falha**: ele precisa da sessão de chat correspondente. Use Copiar localização para obter `file:line`, ou baixe o relatório SARIF / Markdown.
-- **Uma exportação contém apenas o resultado mais recente**: `secure_export` exporta a verificação atualmente guardada no estado; rode de novo antes de exportar, depois de mudar o target.
+- **Um motor mostra não instalado**: as regras embutidas continuam funcionando. Se você
+  instalou a ferramenta opcional, defina o caminho do executável ou adicione-a ao PATH e
+  rode `secure_health` de novo.
+- **Uma verificação está incompleta ou parcial**: isso não é uma aprovação e não encerra
+  nenhum achado anterior. Estreite o escopo e rode a mesma verificação de novo.
+- **A reverificação não marcou nada como corrigido**: somente uma reverificação completa
+  encerra achados; uma regra que deixou de corresponder é diferente de os testes do projeto
+  revisado passarem.
+- **O alvo foi recusado**: o alvo precisa estar dentro do workspace da sessão. Ajuste o
+  `target` ou aponte o servidor MCP para a pasta do projeto.
+- **A auditoria de dependências diz que o banco de dados offline está indisponível**: o
+  cache do OSV é lido em `<osvDatabaseDir>/osv-scalibr/<ecossistema>/all.zip` e precisa
+  ser baixado antes; alternativamente escolha a auditoria online, que envia apenas nomes de
+  pacotes, versões e metadados de dependências.
+- **A exportação contém apenas o resultado mais recente**: `secure_export` exporta a
+  verificação guardada no estado; rode de novo antes de exportar, depois de mudar o alvo.
+- **A configuração foi recusada**: o `secure_health` mostra o `configurationError` com o
+  campo inválido e o valor aceito.
 
 ## Desenvolvimento e licenças
 
-Rode `pnpm test`. Sem os caminhos dos executáveis nativos, os três testes de integração nativos são explicitamente ignorados. Trabalhos separados de CI instalam motores fixados e verificados por checksum em Windows/Linux e usam um banco de dados OSV offline sintético.
+O pacote é compilado e empacotado pela raiz do `mcode-suite`
+(`npm run build`, `npm run install:plugins`). Os testes do pacote rodam com
+`node scripts/run-tests.mjs code-security` a partir da raiz.
 
-O plugin e suas regras originais são [MIT](../LICENSE). Os programas opcionais não são redistribuídos. Consulte os [avisos de terceiros](../THIRD_PARTY_NOTICES.md). As checagens estáticas fornecem evidência revisável e não substituem os testes da aplicação nem uma auditoria de segurança completa.
+O plugin e suas regras originais são [MIT](../LICENSE). Os programas opcionais não são
+redistribuídos. Consulte os [avisos de terceiros](../THIRD_PARTY_NOTICES.md). As checagens
+estáticas fornecem evidência revisável e não substituem os testes da aplicação nem uma
+auditoria de segurança completa.

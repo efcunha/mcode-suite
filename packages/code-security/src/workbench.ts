@@ -34,7 +34,7 @@ export class SecurityWorkbench {
   readonly directory: string
   onAutoChanged?: (root: string, enabled: boolean) => void
   constructor(readonly cfg: ResolvedSecureConfig, options: { directory?: string; tools: (cfg: ResolvedSecureConfig, cwd: string) => SecureToolDefinition[] }) {
-    this.directory = options.directory ?? path.join(process.env.DSH_HOME || path.join(homedir(), '.dsh'), 'plugins', 'dsh-code-security')
+    this.directory = options.directory ?? path.join(process.env.MCODESUITE_HOME || path.join(homedir(), '.mcode-suite'), 'code-security-state')
     this.tools = options.tools
   }
   private async catalog(): Promise<Catalog> {
