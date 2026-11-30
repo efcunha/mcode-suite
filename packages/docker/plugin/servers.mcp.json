@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "mcode-docker": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server.js"
+      ],
+      "env": {},
+      "description": "Ferramentas de docker do DSH Harness, expostas como servidor MCP.",
+      "timeout": 120000
+    }
+  }
+}

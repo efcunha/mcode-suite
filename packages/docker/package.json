@@ -1,0 +1,31 @@
+{
+  "name": "mcode-docker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Porta para o MiniMax Code do plugin de gerenciamento de containers do DSH Harness: inspecao de containers e imagens, diagnostico por logs, execucao sob controle e aprovacao do usuario, com suporte a daemon remoto por SSH.",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.mcp.json",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "keywords": [
+    "mcode",
+    "minimax-code",
+    "plugin",
+    "docker",
+    "podman",
+    "containers",
+    "devops"
+  ],
+  "author": "stardustlc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/STARDUSTLC666/dsh-docker.git"
+  },
+  "icon": "./assets/plugin-icon.webp"
+}

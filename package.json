@@ -1,0 +1,35 @@
+{
+  "name": "mcode-suite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plugins do DSH Harness portados para o MiniMax Code: servidores MCP stdio + Skills.",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-plugins.mjs",
+    "typecheck": "tsc -p runtime/tsconfig.json --noEmit && tsc -p packages/sql/tsconfig.json --noEmit && tsc -p packages/redis/tsconfig.json --noEmit && tsc -p packages/docker/tsconfig.json --noEmit && tsc -p packages/code-security/tsconfig.json --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "install:plugins": "pwsh -NoProfile -File scripts/install-plugins.ps1",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.9",
+    "@babel/traverse": "7.29.10",
+    "@babel/types": "7.29.8",
+    "fflate": "0.8.3",
+    "ioredis": "^5.11.1",
+    "mysql2": "^3.11.0",
+    "pg": "^8.23.0",
+    "proper-lockfile": "4.1.2",
+    "smol-toml": "1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.21.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

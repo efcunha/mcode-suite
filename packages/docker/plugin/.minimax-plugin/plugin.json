@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "mcode-docker",
+  "displayName": "Docker (DSH Harness)",
+  "version": "0.1.0",
+  "description": "Ferramentas de gerenciamento de containers portadas do plugin dsh-docker do DSH Harness: lista containers e imagens, le logs, inspeciona, executa comandos sob aprovacao e controla o ciclo de vida.",
+  "author": "Edson Fernandes Cunha",
+  "icon": "icon.webp",
+  "category": "Code",
+  "exampleQueries": [
+    "Liste os containers em execucao no Docker",
+    "Mostre as ultimas 200 linhas de log do container web",
+    "Execute df -h dentro do container web"
+  ],
+  "apps": [],
+  "mcpServers": [
+    "servers.mcp.json"
+  ],
+  "skills": [
+    "skills/docker/SKILL.md"
+  ]
+}
